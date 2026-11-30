@@ -100,24 +100,35 @@ class GetCustomerOrdersUseCase
     protected function retrieveOrders(User $user): Collection
     {
         if (Schema::hasTable('detail_pemesanan_tenants')) {
-            $ktpIds = VerifikasiKtp::where('id_akun', $user->id_akun)->pluck('id_ktp');
+            $userId = $user->id_akun ?? $user->getKey() ?? $user->id ?? null;
+            $ktpIds = $userId ? VerifikasiKtp::where('id_akun', $userId)->pluck('id_ktp') : collect();
 
-            $dbOrders = DetailPemesananTenant::with(['tenant', 'produk.galeri'])
-                ->whereIn('id_ktp', $ktpIds)
-                ->get();
+            if ($ktpIds->isNotEmpty()) {
+                $dbOrders = DetailPemesananTenant::with(['tenant', 'produk.galeri'])
+                    ->whereIn('id_ktp', $ktpIds)
+                    ->get();
 
-            return $dbOrders;
+                if ($dbOrders->isNotEmpty()) {
+                    return $dbOrders;
+                }
+            }
         }
 
         if (Schema::hasTable('bookings')) {
+            $userId = $user->id_akun ?? $user->getKey() ?? $user->id ?? null;
             $dbOrders = Booking::with('tenant')
-                ->where('user_id', $user->getKey())
+                ->where(function ($q) use ($userId) {
+                    $q->where('user_id', $userId)
+                      ->orWhere('id_akun', $userId);
+                })
                 ->get();
 
-            return $dbOrders;
+            if ($dbOrders->isNotEmpty()) {
+                return $dbOrders;
+            }
         }
 
-        return collect();
+        return $this->getMockOrders();
     }
 
     /**

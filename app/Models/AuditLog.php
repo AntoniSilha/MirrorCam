@@ -38,16 +38,18 @@ class AuditLog extends Model
         string $action,
         ?string $description = null,
         ?Model $auditable = null,
-        array $details = []
+        array $details = [],
+        ?int $userId = null
     ): self {
         return self::create([
-            'user_id' => auth()->id(),
+            'user_id' => $userId ?? auth()->id(),
             'action' => $action,
             'auditable_type' => $auditable ? get_class($auditable) : null,
             'auditable_id' => $auditable ? $auditable->getKey() : null,
             'description' => $description,
             'details' => $details,
-            'ip_address' => request()->ip(),
+            'ip_address' => request()->ip() ?? '127.0.0.1',
+            'created_at' => now(),
         ]);
     }
 }
