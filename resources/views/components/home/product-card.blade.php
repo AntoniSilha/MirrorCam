@@ -1,6 +1,6 @@
 @props(['product'])
 
-<div class="bg-[#ffffff] border border-[#e5e5e5] rounded-[4px] p-3 flex flex-col justify-between hover:border-[#000000] hover:shadow-xs transition group">
+<div class="bg-[#ffffff] border border-[#e5e5e5] rounded-[4px] p-3 flex flex-col justify-between shadow-2xs transition-all duration-200 ease-out transform hover:scale-[1.03] hover:-translate-y-0.5 hover:border-[#000000] hover:shadow-sm cursor-pointer group">
     <div>
         <!-- Image Container with Wishlist button -->
         <div class="relative w-full aspect-[4/3] rounded-[4px] overflow-hidden bg-[#f0f0f0]">
@@ -16,7 +16,7 @@
             <button
                 type="button"
                 aria-label="Tambah ke favorit"
-                class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/80 hover:bg-white text-gray-700 hover:text-red-500 flex items-center justify-center shadow-xs transition"
+                class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/80 hover:bg-white text-gray-700 hover:text-red-500 flex items-center justify-center shadow-xs transition-all duration-200 ease-out transform hover:scale-[1.08] active:scale-[0.95] cursor-pointer"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -61,7 +61,7 @@
         <!-- Detail Button: Background #d9d9d9, Text #000000 -->
         <a
             href="{{ route('produk.show', $product['id']) }}"
-            class="py-1.5 px-2 bg-[#d9d9d9] hover:bg-[#c7c7c7] text-[#000000] text-center text-xs font-semibold rounded-[4px] transition"
+            class="py-1.5 px-2 bg-[#d9d9d9] hover:bg-[#c7c7c7] text-[#000000] text-center text-xs font-semibold rounded-[4px] transition-all duration-200 ease-out transform hover:scale-[1.02] active:scale-[0.99] cursor-pointer"
         >
             Detail
         </a>
@@ -69,7 +69,7 @@
         <!-- Sewa Button: Background #000000, Text #ffffff -->
         <a
             href="{{ route('produk.show', $product['id']) }}"
-            class="py-1.5 px-2 bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-center text-xs font-bold rounded-[4px] transition shadow-xs"
+            class="py-1.5 px-2 bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-center text-xs font-bold rounded-[4px] transition-all duration-200 ease-out transform hover:scale-[1.02] active:scale-[0.99] shadow-xs cursor-pointer"
         >
             Sewa
         </a>

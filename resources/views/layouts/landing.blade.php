@@ -11,6 +11,11 @@
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
+    <!-- Montserrat Font Family (Google Fonts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&display=swap" rel="stylesheet">
+
     <x-fonts.montserrat />
 
     <!-- Styles / Scripts -->
@@ -20,6 +25,9 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 
     <style>
+        html, body, h1, h2, h3, h4, h5, h6, p, span, a, button, input, select, textarea {
+            font-family: 'Montserrat', sans-serif !important;
+        }
         body {
             background-color: #f9f9f9;
             color: #000000;
@@ -31,6 +39,38 @@
         }
         input, select, textarea, button {
             border-radius: 4px;
+        }
+
+        /* MirrorCam High-Contrast Micro-Interactions & Hover Rules */
+        .group:hover .category-icon-box {
+            background-color: #000000 !important;
+            color: #ffffff !important;
+        }
+        .group:hover .category-icon-box svg {
+            color: #ffffff !important;
+            stroke: #ffffff !important;
+        }
+        .group:hover .category-icon-box svg path,
+        .group:hover .category-icon-box svg rect,
+        .group:hover .category-icon-box svg circle,
+        .group:hover .category-icon-box svg line {
+            stroke: #ffffff !important;
+        }
+        .group:hover .category-icon-box svg [fill="currentColor"] {
+            fill: #ffffff !important;
+        }
+        .group:hover .group-hover\:bg-\[\#000000\] {
+            background-color: #000000 !important;
+        }
+        .group:hover .group-hover\:text-\[\#ffffff\],
+        .group:hover svg.group-hover\:text-\[\#ffffff\],
+        .group:hover .group-hover\:text-\[\#ffffff\] svg {
+            color: #ffffff !important;
+            stroke: #ffffff !important;
+        }
+        .group:hover .group-hover\:text-\[\#ffffff\] [fill="currentColor"],
+        .group:hover svg.group-hover\:text-\[\#ffffff\] [fill="currentColor"] {
+            fill: #ffffff !important;
         }
     </style>
 </head>

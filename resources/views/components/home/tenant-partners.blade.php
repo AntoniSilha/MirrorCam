@@ -9,7 +9,7 @@
     <!-- Tenant Cards Grid -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         @forelse ($tenants as $tenant)
-            <div class="bg-[#ffffff] border border-[#e5e5e5] rounded-[4px] p-6 flex flex-col justify-between shadow-xs hover:border-[#000000] transition group">
+            <div class="bg-[#ffffff] border border-[#e5e5e5] rounded-[4px] p-6 flex flex-col justify-between shadow-xs transition-all duration-200 ease-out transform hover:scale-[1.03] hover:-translate-y-0.5 hover:border-[#000000] hover:shadow-sm group">
                 <div>
                     <!-- Tenant Top Header -->
                     <div class="flex items-start justify-between gap-3">
@@ -69,7 +69,7 @@
                     <!-- Visit Tenant Button -->
                     <a
                         href="{{ route('tenant.show', $tenant['id']) }}"
-                        class="w-full py-2 bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-xs font-bold rounded-[4px] flex items-center justify-center gap-1.5 transition shadow-xs"
+                        class="w-full py-2 bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-xs font-bold rounded-[4px] flex items-center justify-center gap-1.5 shadow-xs transition-all duration-200 ease-out transform hover:scale-[1.02] active:scale-[0.99] cursor-pointer"
                     >
                         <span>Kunjungi Tenant</span>
                         <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

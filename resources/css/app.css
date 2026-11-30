@@ -65,6 +65,42 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
 
+/* ==============================================================
+   MirrorCam High-Contrast Micro-Interactions & Hover Rules
+   ============================================================== */
+
+/* Ensure category icon box and SVG always contrast sharply on hover */
+.group:hover .category-icon-box {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+}
+
+.group:hover .category-icon-box svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+}
+
+.group:hover .category-icon-box svg [fill="currentColor"] {
+    fill: #ffffff !important;
+}
+
+/* Fallback for general group-hover arbitrary text & bg */
+.group:hover .group-hover\:bg-\[\#000000\] {
+    background-color: #000000 !important;
+}
+
+.group:hover .group-hover\:text-\[\#ffffff\],
+.group:hover svg.group-hover\:text-\[\#ffffff\],
+.group:hover .group-hover\:text-\[\#ffffff\] svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+}
+
+.group:hover .group-hover\:text-\[\#ffffff\] [fill="currentColor"],
+.group:hover svg.group-hover\:text-\[\#ffffff\] [fill="currentColor"] {
+    fill: #ffffff !important;
+}
+
 /* \[:where(&)\]:size-4 {
     @apply size-4;
 } */

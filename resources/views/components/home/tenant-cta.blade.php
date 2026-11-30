@@ -18,14 +18,14 @@
             <!-- White Button: Daftarkan Tenant -->
             <a
                 href="{{ route('register.mitra') }}"
-                class="px-5 py-2.5 bg-[#ffffff] hover:bg-[#e6e6e6] text-[#000000] text-center text-xs sm:text-sm font-bold rounded-[4px] shadow-xs transition"
+                class="px-5 py-2.5 bg-[#ffffff] hover:bg-[#e6e6e6] text-[#000000] text-center text-xs sm:text-sm font-bold rounded-[4px] shadow-xs transition-all duration-200 ease-out transform hover:scale-[1.02] active:scale-[0.99] cursor-pointer"
             >
                 Daftar Mitra
             </a>
             <!-- Outlined Button: Pelajari Keuntungan Bergabung -->
             <a
                 href="#cara-kerja"
-                class="px-5 py-2.5 bg-transparent hover:bg-white/10 text-white text-center text-xs sm:text-sm font-semibold rounded-[4px] border border-white/40 transition"
+                class="px-5 py-2.5 bg-transparent hover:bg-white/10 text-white text-center text-xs sm:text-sm font-semibold rounded-[4px] border border-white/40 transition-all duration-200 ease-out transform hover:scale-[1.02] active:scale-[0.99] cursor-pointer"
             >
                 Pelajari Keuntungan Bergabung
             </a>

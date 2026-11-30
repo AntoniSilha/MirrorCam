@@ -19,7 +19,7 @@
             <div class="pt-2">
                 <a
                     href="#katalog"
-                    class="inline-flex items-center justify-center px-6 py-2.5 bg-[#d9d9d9] hover:bg-[#c4c4c4] text-[#000000] text-sm font-bold rounded-[4px] border border-[#bfbfbf] transition shadow-xs"
+                    class="inline-flex items-center justify-center px-6 py-2.5 bg-[#d9d9d9] hover:bg-[#c4c4c4] text-[#000000] text-sm font-bold rounded-[4px] border border-[#bfbfbf] shadow-xs transition-all duration-200 ease-out transform hover:scale-[1.02] active:scale-[0.99] cursor-pointer"
                 >
                     Cek Sekarang
                 </a>
@@ -177,7 +177,7 @@
                     <label class="hidden lg:block text-[11px] font-bold text-transparent select-none">Action</label>
                     <button
                         type="submit"
-                        class="w-full py-2 px-4 bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-xs sm:text-sm font-bold rounded-[4px] flex items-center justify-center gap-2 shadow-xs transition cursor-pointer"
+                        class="w-full py-2 px-4 bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-xs sm:text-sm font-bold rounded-[4px] flex items-center justify-center gap-2 shadow-xs transition-all duration-200 ease-out transform hover:scale-[1.02] active:scale-[0.99] cursor-pointer"
                     >
                         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
