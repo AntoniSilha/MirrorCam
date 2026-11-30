@@ -4,7 +4,7 @@
                                 <h1 class="text-[25px] font-bold leading-tight tracking-tight text-black md:text-[28px]">{{ $hasTenant ? 'Halo, Pemilik '.$tenant['nama_toko'] : 'Halo, Pemilik Toko' }}</h1>
                                 <p class="mt-3 max-w-2xl text-xs leading-relaxed text-neutral-500 md:text-sm">
                                     @if ($hasTenant)
-                                        Ringkasan operasional harian, katalog inventaris gear, serta pemantauan komisi platform Anda di {{ $tenant['alamat'] }}.
+                                        Ringkasan operasional harian, katalog inventaris gear, serta pemantauan komisi platform Anda.
                                     @else
                                         Lengkapi profil tenant Anda untuk mulai mengelola katalog gear dan memantau pendapatan.
                                     @endif
@@ -63,13 +63,6 @@
                                 </svg>
                                 <h2 class="text-base font-bold tracking-tight text-black md:text-lg">Tren &amp; Analisis Pendapatan Sewa</h2>
                             </div>
-
-                            <button type="button" wire:click="exportCsv" wire:loading.attr="disabled" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#e9e9e9] px-4 py-2.5 text-[11px] font-semibold text-black transition hover:bg-[#dedede] disabled:opacity-60">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" />
-                                </svg>
-                                <span>Unduh Laporan (CSV/PDF)</span>
-                            </button>
                         </div>
 
                         <div class="p-5 md:p-6">
