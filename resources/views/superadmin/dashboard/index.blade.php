@@ -126,7 +126,33 @@
                         </span>
                     </div>
 
-                    <!-- SVG Curve Area -->
+                    <!-- SVG Curve Area (Dinamis dari Database) -->
+                    @php
+                        $commMonths = $commissionChart['months'] ?? [];
+                        $maxComm = max(1, (float) ($commissionChart['maxCumulative'] ?? 0));
+                        $hasCommData = collect($commMonths)->sum('cumulative') > 0;
+                        $countPoints = max(1, count($commMonths) - 1);
+                        $points = [];
+
+                        foreach ($commMonths as $idx => $m) {
+                            $x = round(($idx / $countPoints) * 480) + 10;
+                            if ($hasCommData) {
+                                $ratio = min(1, max(0, ((float) $m['cumulative']) / $maxComm));
+                                $y = round(112 - ($ratio * 92));
+                            } else {
+                                $y = 115;
+                            }
+                            $points[] = ['x' => $x, 'y' => $y, 'label' => $m['label'], 'val' => $m['cumulative']];
+                        }
+
+                        $linePath = '';
+                        foreach ($points as $i => $pt) {
+                            $linePath .= ($i === 0 ? "M {$pt['x']} {$pt['y']}" : " L {$pt['x']} {$pt['y']}");
+                        }
+                        $firstPt = $points[0] ?? ['x' => 10, 'y' => 115];
+                        $lastPt = end($points) ?: ['x' => 490, 'y' => 115];
+                        $areaPath = $linePath . " L {$lastPt['x']} 120 L {$firstPt['x']} 120 Z";
+                    @endphp
                     <div class="w-full h-28 relative">
                         <svg class="w-full h-full overflow-visible" viewBox="0 0 500 120" preserveAspectRatio="none">
                             <defs>
@@ -141,11 +167,15 @@
                             <line x1="0" y1="119" x2="500" y2="119" stroke="#e5e5e5"/>
 
                             <!-- Area Fill -->
-                            <path d="M 0 110 Q 100 100, 200 85 T 400 45 L 490 20 L 490 120 L 0 120 Z" fill="url(#commGrad)" />
+                            <path d="{{ $areaPath }}" fill="url(#commGrad)" />
                             <!-- Line Stroke -->
-                            <path d="M 0 110 Q 100 100, 200 85 T 400 45 L 490 20" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" />
-                            <!-- Final dot -->
-                            <circle cx="490" cy="20" r="4" fill="#000000" />
+                            <path d="{{ $linePath }}" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <!-- Data Points -->
+                            @foreach ($points as $pt)
+                                <circle cx="{{ $pt['x'] }}" cy="{{ $pt['y'] }}" r="3.5" fill="#000000">
+                                    <title>{{ $pt['label'] }}: Rp {{ number_format($pt['val'], 0, ',', '.') }}</title>
+                                </circle>
+                            @endforeach
                         </svg>
                     </div>
 

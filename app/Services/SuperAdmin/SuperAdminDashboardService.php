@@ -153,12 +153,13 @@ class SuperAdminDashboardService
             ];
         }
 
-        $maxCumulative = max(1.0, (float) end($months)['cumulative']);
+       $actualCumulative = (float) (end($months)['cumulative'] ?? 0);
+        $maxCumulative = max(1.0, $actualCumulative);
 
         return [
             'months' => $months,
             'maxCumulative' => $maxCumulative,
-            'latestFormatted' => 'Rp '.number_format($maxCumulative, 0, ',', '.'),
+            'latestFormatted' => 'Rp '.number_format($actualCumulative, 0, ',', '.'),
         ];
     }
 
