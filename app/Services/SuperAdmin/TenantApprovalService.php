@@ -197,13 +197,13 @@ class TenantApprovalService
     /**
      * Suspend / de-activate a tenant partner (SRS UC-23)
      */
-    public function suspendTenant(int $id, ?string $reason = null): Tenant
+   public function suspendTenant(int $id, ?string $reason = null): Tenant
     {
         $tenant = Tenant::findOrFail($id);
         $oldStatus = $tenant->status_mitra;
         $justification = $reason ?: 'Pelanggaran ketentuan operasional atau penangguhan administratif platform';
 
-        $newStatus = 'noverified';
+        $newStatus = 'suspend';
         $tenant->update(['status_mitra' => $newStatus]);
 
         AuditLog::record(

@@ -338,8 +338,8 @@
                             <div class="lbl-row">
                                 <label class="lbl">Jam Tutup Toko <span class="req">*</span></label>
                                 <label class="inline-flex items-center text-[11px] text-[#000000] gap-1.5 cursor-pointer">
-                                    <input type="checkbox" name="buka_24_jam" value="1" id="buka_24_jam" onchange="toggle24Jam(this)" class="text-[#000000] focus:ring-[#000000]"> Buka 24 Jam
-                                </label>
+    <input type="checkbox" name="buka_24_jam" value="1" id="buka_24_jam" {{ old('buka_24_jam') ? 'checked' : '' }} onchange="toggle24Jam(this)" class="text-[#000000] focus:ring-[#000000]"> Buka 24 Jam
+</label>
                             </div>
                             <input type="time" name="jam_tutup" id="jam_tutup" value="{{ old('jam_tutup', '21:00') }}" data-required data-msg="Jam tutup wajib diisi" class="field">
                         </div>
@@ -490,20 +490,36 @@
         }
 
         function toggle24Jam(checkbox) {
-            const jamBuka = document.getElementById('jam_buka');
-            const jamTutup = document.getElementById('jam_tutup');
-            if (checkbox.checked) {
-                jamBuka.disabled = true;
-                jamTutup.disabled = true;
-                jamBuka.classList.add('opacity-50');
-                jamTutup.classList.add('opacity-50');
-            } else {
-                jamBuka.disabled = false;
-                jamTutup.disabled = false;
-                jamBuka.classList.remove('opacity-50');
-                jamTutup.classList.remove('opacity-50');
-            }
+    const jamBuka = document.getElementById('jam_buka');
+    const jamTutup = document.getElementById('jam_tutup');
+
+    if (checkbox.checked) {
+        if (jamBuka.value && jamBuka.value !== '00:00') {
+            jamBuka.dataset.prevValue = jamBuka.value;
         }
+        if (jamTutup.value && jamTutup.value !== '23:59') {
+            jamTutup.dataset.prevValue = jamTutup.value;
+        }
+
+        jamBuka.value = '00:00';
+        jamTutup.value = '23:59';
+        jamBuka.readOnly = true;
+        jamTutup.readOnly = true;
+        jamBuka.classList.add('opacity-60', 'pointer-events-none');
+        jamTutup.classList.add('opacity-60', 'pointer-events-none');
+
+        jamBuka.dispatchEvent(new Event('change'));
+        jamTutup.dispatchEvent(new Event('change'));
+    } else {
+        jamBuka.readOnly = false;
+        jamTutup.readOnly = false;
+        jamBuka.classList.remove('opacity-60', 'pointer-events-none');
+        jamTutup.classList.remove('opacity-60', 'pointer-events-none');
+
+        jamBuka.value = jamBuka.dataset.prevValue || '08:00';
+        jamTutup.value = jamTutup.dataset.prevValue || '21:00';
+    }
+}
 
         document.addEventListener('DOMContentLoaded', function() {
             const form = document.getElementById('mitra-form');
@@ -621,6 +637,10 @@
                 }
                 if (!validateStep(TOTAL_STEPS)) e.preventDefault();
             });
+            const buka24JamCheckbox = document.getElementById('buka_24_jam');
+            if (buka24JamCheckbox && buka24JamCheckbox.checked) {
+                toggle24Jam(buka24JamCheckbox);
+            }
 
             // Buka langkah awal (langkah yang bermasalah bila validasi server gagal)
             showStep(START_STEP);

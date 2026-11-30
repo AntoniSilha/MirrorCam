@@ -127,9 +127,11 @@
                 <tbody class="divide-y divide-gray-100">
                     @forelse ($tenants as $tenant)
                         @php
-                            $isAktif = in_array(strtolower($tenant->status_mitra ?? ''), ['aktif', 'verified']);
+                            $statusRaw = strtolower($tenant->status_mitra ?? '');
+                            $isAktif = in_array($statusRaw, ['aktif', 'verified']);
+                            $isSuspend = in_array($statusRaw, ['suspend', 'ditangguhkan', 'nonaktif', 'rejected']);
                         @endphp
-                        <tr class="hover:bg-[#fafafa] transition">
+                        <tr wire:key="tenant-row-{{ $tenant->id_tenant }}-{{ $statusRaw }}" class="hover:bg-[#fafafa] transition">
                             <!-- Kolom 1: Toko & ID Mitra -->
                             <td class="py-4 px-4 align-top">
                                 <div class="flex items-start gap-3">
@@ -202,7 +204,9 @@
 
                             <!-- Kolom 6: Status -->
                             <td class="py-4 px-4 align-top">
-                                @include('superadmin.components.status-badge', ['status' => $tenant->status_mitra])
+                                <div wire:key="tenant-status-{{ $tenant->id_tenant }}-{{ $statusRaw }}">
+                                    @include('superadmin.components.status-badge', ['status' => $tenant->status_mitra])
+                                </div>
                             </td>
 
                             <!-- Kolom 7: Aksi -->
@@ -212,6 +216,8 @@
                                     <button
                                         type="button"
                                         wire:click="approve({{ $tenant->id_tenant }})"
+                                        wire:loading.attr="disabled"
+                                        wire:target="approve({{ $tenant->id_tenant }})"
                                         class="w-7 h-7 rounded-full border border-gray-300 flex items-center justify-center text-gray-700 hover:text-black hover:bg-gray-100 transition shadow-2xs {{ $isAktif ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer' }}"
                                         title="Setujui / Aktifkan Mitra"
                                         {{ $isAktif ? 'disabled' : '' }}
@@ -221,12 +227,14 @@
                                         </svg>
                                     </button>
 
-                                    <!-- Tombol Tangguhkan / Suspend -->
+                                    <!-- Tombol Tangguhkan / Nonaktifkan (X) -->
                                     <button
                                         type="button"
-                                        wire:click="openSuspend({{ $tenant->id_tenant }}, '{{ $tenant->nama_toko }}')"
-                                        class="w-7 h-7 rounded-full border border-gray-300 flex items-center justify-center text-gray-700 hover:text-red-600 hover:bg-red-50 transition shadow-2xs cursor-pointer"
-                                        title="Tangguhkan / Suspend Mitra"
+                                        wire:click="openSuspend({{ $tenant->id_tenant }}, {{ \Illuminate\Support\Js::from($tenant->nama_toko) }})"
+                                        wire:loading.attr="disabled"
+                                        class="w-7 h-7 rounded-full border border-gray-300 flex items-center justify-center text-gray-700 hover:text-red-600 hover:bg-red-50 transition shadow-2xs {{ $isSuspend ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer' }}"
+                                        title="{{ $isSuspend ? 'Mitra Sudah Ditangguhkan' : 'Tangguhkan / Nonaktifkan Mitra' }}"
+                                        {{ $isSuspend ? 'disabled' : '' }}
                                     >
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
@@ -434,9 +442,10 @@
         </div>
     @endif
 
-    <!-- Modal Konfirmasi Penangguhan (Suspend) -->
+   <!-- Modal Konfirmasi Penangguhan (Suspend) -->
     @if ($suspendModalOpen)
         <div
+            wire:key="modal-suspend-{{ $suspendTenantId }}"
             wire:click.self="closeSuspend"
             class="fixed inset-0 z-50 overflow-y-auto bg-black/60 flex items-center justify-center p-4"
         >
@@ -449,12 +458,14 @@
                         <span>Konfirmasi Penangguhan Mitra</span>
                     </h3>
                     <button
-                        type="button"
-                        wire:click="closeSuspend"
-                        class="text-gray-400 hover:text-black font-bold text-sm"
-                    >
-                        &times;
-                    </button>
+                            type="submit"
+                            wire:loading.attr="disabled"
+                            wire:target="suspend"
+                            class="px-4 py-2 bg-[#ba1a1a] text-[#ffffff] rounded-[4px] text-xs font-semibold hover:bg-red-800 transition cursor-pointer disabled:opacity-50"
+                        >
+                            <span wire:loading.remove wire:target="suspend">Tangguhkan Mitra</span>
+                            <span wire:loading wire:target="suspend">Memproses...</span>
+                        </button>
                 </div>
 
                 <p class="text-xs text-gray-600 leading-relaxed">

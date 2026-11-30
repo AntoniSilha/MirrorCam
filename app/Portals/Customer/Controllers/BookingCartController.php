@@ -111,8 +111,7 @@ class BookingCartController extends Controller
 
         $totalBooking = $cartItems->sum('harga');
         $user = Auth::user();
-        $hasKtp = VerifikasiKtp::query()->where('id_akun', $user->id_akun)->exists()
-            || filled($user->foto_ktp);
+        $hasKtp = false;
 
         return view('customer.keranjang.index', compact(
             'cartItems',
@@ -141,8 +140,12 @@ class BookingCartController extends Controller
     public function checkout(Request $request)
     {
         $validated = $request->validate([
-            'ktp_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:4096',
+            'ktp_file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:4096',
             'tipe_bayar' => 'required|in:dp_50,lunas',
+        ], [
+            'ktp_file.required' => 'Silakan unggah ulang foto KTP Anda untuk melanjutkan pemesanan.',
+            'ktp_file.mimes' => 'Format file KTP harus berupa JPG, JPEG, PNG, atau PDF.',
+            'ktp_file.max' => 'Ukuran file KTP maksimal 4 MB.',
         ]);
 
         $cartItems = collect(session()->get('mirrorcam_cart', []))
@@ -165,38 +168,19 @@ class BookingCartController extends Controller
         }
 
         $user = Auth::user();
-        $verification = VerifikasiKtp::query()->where('id_akun', $user->id_akun)->latest('id_ktp')->first();
 
-        if (! $verification && filled($user->foto_ktp)) {
-            $verification = VerifikasiKtp::query()->create([
-                'id_akun' => $user->id_akun,
-                'nik_ktp' => $user->nik_ktp ?: 'Belum diisi',
-                'url_foto_ktp' => $user->foto_ktp,
-                'status_verifikasi' => 'Terverifikasi',
-            ]);
-        }
+        $kycPath = $request->file('ktp_file')->store('kyc_documents', 'public');
+        $kycFilename = $request->file('ktp_file')->getClientOriginalName();
 
-        $kycPath = $verification?->url_foto_ktp ?: $user->foto_ktp;
-        $kycFilename = $kycPath ? basename($kycPath) : null;
+        $verification = VerifikasiKtp::query()->create([
+            'id_akun' => $user->id_akun,
+            'nik_ktp' => $user->nik_ktp ?: 'Belum diisi',
+            'url_foto_ktp' => $kycPath,
+            'status_verifikasi' => 'Menunggu Verifikasi',
+        ]);
 
-        if ($request->hasFile('ktp_file')) {
-            $kycPath = $request->file('ktp_file')->store('kyc_documents', 'public');
-            $kycFilename = $request->file('ktp_file')->getClientOriginalName();
-            $verification = VerifikasiKtp::query()->create([
-                'id_akun' => $user->id_akun,
-                'nik_ktp' => $user->nik_ktp ?: 'Belum diisi',
-                'url_foto_ktp' => $kycPath,
-                'status_verifikasi' => 'Menunggu Verifikasi',
-            ]);
-            session()->put('mirrorcam_kyc_filename', $kycFilename);
-            session()->put('mirrorcam_kyc_path', $kycPath);
-        }
-
-        if (! $verification) {
-            return redirect()->route('keranjang.index')->withErrors([
-                'ktp_file' => 'Unggah KTP agar pesanan dapat dikaitkan dengan akun Anda.',
-            ]);
-        }
+        session()->put('mirrorcam_kyc_filename', $kycFilename);
+        session()->put('mirrorcam_kyc_path', $kycPath);
 
         $existingOrder = $this->paymentOrders->findReusablePendingOrder($cartItems, $validated['tipe_bayar']);
 
