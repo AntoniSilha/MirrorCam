@@ -98,24 +98,27 @@ test('guest cannot access pengaduan page and is redirected to login', function (
     $response->assertRedirect(route('login'));
 });
 
-test('customer can access pengaduan page and sees empty state when no complaints exist', function () {
+test('customer can access pengaduan page and sees complaint submission form', function () {
     $customer = createTestCustomer('Antoni Silha');
 
     $response = $this->actingAs($customer)->get(route('pengaduan.index'));
 
     $response->assertOk();
-    $response->assertSee('Pusat Pengaduan & Klaim Sengketa Rental', false);
-    $response->assertSee('Sistem Mediasi Online Aktif');
-    $response->assertSee('Total Laporan Anda');
-    $response->assertSee('Kasus Aktif');
-    $response->assertSee('Kasus Selesai');
-    $response->assertSee('Perlu Tindakan Segera');
-    $response->assertSee('Belum Ada Riwayat Pengaduan');
-    $response->assertSee('Ajukan Pengaduan Rental');
-    $response->assertSee('SOP & Regulasi Sengketa', false);
+    $response->assertSee('Formulir Laporan & Pengaduan Pelanggan', false);
+    $response->assertSee('LAPORAN RAHASIA & TERENKRIPSI', false);
+    $response->assertSee('Respon investigasi tim maks 1x24 jam');
+    $response->assertSee('Nama Lengkap Pelapor');
+    $response->assertSee('Nomor Kontak Aktif / WhatsApp');
+    $response->assertSee('Nomor Booking / Kode Invoice');
+    $response->assertSee('Pilih Mitra Hub / Tenant Terlapor');
+    $response->assertSee('Kategori Dugaan Pelanggaran');
+    $response->assertSee('Kronologi Rinci Kejadian');
+    $response->assertSee('Unggah Dokumen / Bukti Pendukung');
+    $response->assertSee('Saya menyatakan bahwa keterangan dan dokumen bukti yang saya sampaikan adalah sah');
+    $response->assertSee('Kirim Laporan');
 });
 
-test('customer sees dynamic complaints with correct styling badges and details', function () {
+test('customer sees dynamic complaints with correct styling badges and details on show page', function () {
     $customer = createTestCustomer('Lucky User');
     $tenant = createTestTenant('Indo Project');
     $booking = createTestBooking($customer, $tenant, 'Sony FX30 Cinema Line Full-Frame + FE 24-70mm f/2.8 GM II');
@@ -135,7 +138,7 @@ test('customer sees dynamic complaints with correct styling badges and details',
         'pesan_peringatan' => 'Tenggat Waktu Tanggapan Tenant: 03 Jam 45 Menit (Sesuai SLA QC Digital)',
     ]);
 
-    $response = $this->actingAs($customer)->get(route('pengaduan.index'));
+    $response = $this->actingAs($customer)->get(route('pengaduan.show', $complaint->id_pengaduan));
 
     $response->assertOk();
     $response->assertSee('Tiket #AMC-2026-0891');
@@ -143,10 +146,8 @@ test('customer sees dynamic complaints with correct styling badges and details',
     $response->assertSee('Sony FX30 Cinema Line Full-Frame + FE 24-70mm f/2.8 GM II');
     $response->assertSee('Sensor Kotor & Malfungsi Optik');
     $response->assertSee('Terdapat noda oil spot pada sensor');
-    $response->assertSee('Escrow: Rp 1.500.000 Ditahan');
-    $response->assertSee('Lihat Detail Kasus');
-    $response->assertSee('Kirim Pesan Mediator');
-    $response->assertDontSee('Belum Ada Riwayat Pengaduan');
+    $response->assertSee('Rp 1.500.000');
+    $response->assertSee('Detail Kasus #AMC-2026-0891');
 });
 
 test('complaint query strictly isolates data per authenticated customer', function () {
@@ -157,7 +158,7 @@ test('complaint query strictly isolates data per authenticated customer', functi
     $booking1 = createTestBooking($customer1, $tenant, 'Canon EOS R6 Mark II');
     $booking2 = createTestBooking($customer2, $tenant, 'Sony Alpha 7 IV');
 
-    PengaduanPelanggan::create([
+    $complaint1 = PengaduanPelanggan::create([
         'nomor_tiket' => 'AMC-2026-0001',
         'id_akun' => $customer1->id_akun,
         'id_tenant' => $tenant->id_tenant,
@@ -168,7 +169,7 @@ test('complaint query strictly isolates data per authenticated customer', functi
         'status_kasus' => 'Aktif',
     ]);
 
-    PengaduanPelanggan::create([
+    $complaint2 = PengaduanPelanggan::create([
         'nomor_tiket' => 'AMC-2026-0002',
         'id_akun' => $customer2->id_akun,
         'id_tenant' => $tenant->id_tenant,
@@ -179,17 +180,25 @@ test('complaint query strictly isolates data per authenticated customer', functi
         'status_kasus' => 'Aktif',
     ]);
 
-    // When Customer 1 logs in, they only see ticket AMC-2026-0001
-    $response1 = $this->actingAs($customer1)->get(route('pengaduan.index'));
+    // Customer 1 can view their own complaint
+    $response1 = $this->actingAs($customer1)->get(route('pengaduan.show', $complaint1->id_pengaduan));
+    $response1->assertOk();
     $response1->assertSee('AMC-2026-0001');
-    $response1->assertDontSee('AMC-2026-0002');
-    $response1->assertDontSee('Keluhan rahasia dari Customer Dua');
+    $response1->assertSee('Keluhan rahasia dari Customer Satu');
 
-    // When Customer 2 logs in, they only see ticket AMC-2026-0002
-    $response2 = $this->actingAs($customer2)->get(route('pengaduan.index'));
+    // Customer 1 cannot view Customer 2's complaint (404 Not Found due to tenant/customer isolation)
+    $responseForbidden1 = $this->actingAs($customer1)->get(route('pengaduan.show', $complaint2->id_pengaduan));
+    $responseForbidden1->assertNotFound();
+
+    // Customer 2 can view their own complaint
+    $response2 = $this->actingAs($customer2)->get(route('pengaduan.show', $complaint2->id_pengaduan));
+    $response2->assertOk();
     $response2->assertSee('AMC-2026-0002');
-    $response2->assertDontSee('AMC-2026-0001');
-    $response2->assertDontSee('Keluhan rahasia dari Customer Satu');
+    $response2->assertSee('Keluhan rahasia dari Customer Dua');
+
+    // Customer 2 cannot view Customer 1's complaint
+    $responseForbidden2 = $this->actingAs($customer2)->get(route('pengaduan.show', $complaint1->id_pengaduan));
+    $responseForbidden2->assertNotFound();
 });
 
 test('customer can submit a new complaint with file upload', function () {
