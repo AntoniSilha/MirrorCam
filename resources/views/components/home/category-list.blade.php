@@ -1,74 +1,152 @@
 @props(['categories' => []])
 
-<section id="kategori" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div class="mb-5">
-        <span class="text-[11px] font-bold text-gray-500 uppercase tracking-widest block mb-1">Eksplorasi Kategori</span>
-        <h2 class="text-xl sm:text-2xl font-bold text-[#000000] tracking-tight">Kategori Peralatan Populer</h2>
+@php
+    $categoriesCollection = collect($categories);
+
+    // 6 Kategori Peralatan Populer sesuai spesifikasi & mockup MirrorCam:
+    // 1. Camera, 2. Mic, 3. Handphone, 4. Sound, 5. Studio, 6. Lighting
+    $presetCategories = [
+        [
+            'type' => 'camera',
+            'name' => 'Camera',
+            'keywords' => ['camera', 'kamera', 'cinema', 'mirrorless', 'dslr'],
+            'search_params' => ['type' => 'camera'],
+        ],
+        [
+            'type' => 'mic',
+            'name' => 'Mic',
+            'keywords' => ['mic', 'mikrofon', 'microphone'],
+            'search_params' => ['keyword' => 'Mic'],
+        ],
+        [
+            'type' => 'handphone',
+            'name' => 'Handphone',
+            'keywords' => ['handphone', 'hp', 'smartphone', 'phone', 'iphone', 'android'],
+            'search_params' => ['keyword' => 'Handphone'],
+        ],
+        [
+            'type' => 'sound',
+            'name' => 'Sound',
+            'keywords' => ['sound', 'speaker', 'audio', 'soundbox'],
+            'search_params' => ['keyword' => 'Sound'],
+        ],
+        [
+            'type' => 'studio',
+            'name' => 'Studio',
+            'keywords' => ['studio', 'ruang syuting'],
+            'search_params' => ['type' => 'studio'],
+        ],
+        [
+            'type' => 'lighting',
+            'name' => 'Lighting',
+            'keywords' => ['lighting', 'light', 'lampu', 'strobe', 'flash'],
+            'search_params' => ['keyword' => 'Lighting'],
+        ],
+    ];
+
+    $items = [];
+    foreach ($presetCategories as $preset) {
+        $matched = $categoriesCollection->first(function ($cat) use ($preset) {
+            $catName = strtolower($cat['name'] ?? '');
+            if ($catName === strtolower($preset['name'])) {
+                return true;
+            }
+            foreach ($preset['keywords'] as $kw) {
+                if (str_contains($catName, $kw)) {
+                    return true;
+                }
+            }
+            return false;
+        });
+
+        $url = $matched && !empty($matched['id'])
+            ? route('home', ['category_id' => $matched['id']]) . '#katalog'
+            : route('home', $preset['search_params']) . '#katalog';
+
+        $items[] = [
+            'type' => $preset['type'],
+            'name' => $preset['name'],
+            'url' => $url,
+            'id' => $matched['id'] ?? null,
+            'product_count' => $matched['product_count'] ?? null,
+        ];
+    }
+@endphp
+
+<section id="kategori" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 font-['Montserrat',sans-serif]">
+    <!-- Section Header (Figma: Section - Daftar Kategori Populer) -->
+    <div class="mb-5 sm:mb-6 flex items-end justify-between gap-4">
+        <div>
+            <span class="text-[11px] font-bold text-neutral-500 uppercase tracking-widest block mb-1">Eksplorasi Kategori</span>
+            <h2 class="text-xl sm:text-2xl font-black text-[#000000] tracking-tight">Kategori Peralatan Populer</h2>
+        </div>
+        <span class="text-xs text-neutral-500 font-semibold hidden sm:inline-block">6 Kategori Populer</span>
     </div>
 
-    <!-- Category Grid -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-        @forelse ($categories as $category)
+    <!-- Category Grid (6 Cards Row matching UI Mockup) -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4 lg:gap-5">
+        @foreach ($items as $item)
             <a
-                href="{{ route('home', ['category_id' => $category['id']]) }}#katalog"
-                class="bg-[#ffffff] border border-[#e5e5e5] hover:border-[#000000] rounded-[4px] p-4 flex flex-col items-center justify-center text-center transition group hover:shadow-xs"
+                href="{{ $item['url'] }}"
+                class="group bg-[#ffffff] border border-neutral-200 hover:border-[#000000] rounded-[4px] p-5 sm:p-6 flex flex-col items-center justify-center text-center transition-all duration-200 shadow-2xs hover:shadow-xs cursor-pointer"
+                title="Lihat kategori {{ $item['name'] }}"
             >
-                <!-- Icon container -->
-                <div class="w-12 h-12 rounded-[4px] bg-[#f9f9f9] group-hover:bg-[#000000] text-[#000000] group-hover:text-white flex items-center justify-center mb-3 transition">
-                    @if (str_contains(strtolower($category['icon']), 'lens') || str_contains(strtolower($category['name']), 'lensa'))
-                        <!-- Aperture / Lens Icon -->
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="10" stroke-width="2"/>
-                            <line x1="14.31" y1="8" x2="20.05" y2="17.94" stroke-width="2"/>
-                            <line x1="9.69" y1="8" x2="21.17" y2="8" stroke-width="2"/>
-                            <line x1="7.38" y1="12" x2="13.12" y2="2.06" stroke-width="2"/>
-                            <line x1="9.69" y1="16" x2="3.95" y2="6.06" stroke-width="2"/>
-                            <line x1="14.31" y1="16" x2="2.83" y2="16" stroke-width="2"/>
-                            <line x1="16.62" y1="12" x2="10.88" y2="21.94" stroke-width="2"/>
+                <!-- Soft Icon Container (Figma Soft Square) -->
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-[4px] bg-[#f9f9f9] group-hover:bg-[#000000] text-[#000000] group-hover:text-[#ffffff] flex items-center justify-center mb-3 sm:mb-3.5 transition-colors duration-200 shrink-0">
+                    @if ($item['type'] === 'camera')
+                        <!-- 1. Camera Icon -->
+                        <svg class="w-6 h-6 text-current" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h1.5a1 1 0 00.8-.4l.9-1.2A1 1 0 019 5h6a1 1 0 01.8.4l.9 1.2a1 1 0 00.8.4H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                            <circle cx="12" cy="13" r="3.5" />
+                            <circle cx="12" cy="13" r="1" fill="currentColor" />
                         </svg>
-                    @elseif (str_contains(strtolower($category['icon']), 'light') || str_contains(strtolower($category['name']), 'lighting'))
-                        <!-- Light / Flash Icon -->
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    @elseif ($item['type'] === 'mic')
+                        <!-- 2. Mic Icon -->
+                        <svg class="w-6 h-6 text-current" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <rect x="9" y="3" width="6" height="11" rx="3" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 10a7 7 0 0014 0" />
+                            <line x1="12" y1="17" x2="12" y2="21" stroke-linecap="round" />
+                            <line x1="8" y1="21" x2="16" y2="21" stroke-linecap="round" />
                         </svg>
-                    @elseif (str_contains(strtolower($category['icon']), 'audio') || str_contains(strtolower($category['name']), 'audio'))
-                        <!-- Audio / Mic Icon -->
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                    @elseif ($item['type'] === 'handphone')
+                        <!-- 3. Handphone Icon -->
+                        <svg class="w-6 h-6 text-current" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+                            <line x1="10.5" y1="5.5" x2="13.5" y2="5.5" stroke-linecap="round" />
+                            <circle cx="12" cy="18" r="0.9" fill="currentColor" />
                         </svg>
-                    @elseif (str_contains(strtolower($category['icon']), 'drone') || str_contains(strtolower($category['name']), 'drone') || str_contains(strtolower($category['name']), 'gimbal'))
-                        <!-- Drone / Gimbal Icon -->
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="3" stroke-width="2"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9l4 4M21 9l-4 4M3 15l4-4M21 15l-4-4"/>
-                            <circle cx="5" cy="7" r="2" stroke-width="2"/>
-                            <circle cx="19" cy="7" r="2" stroke-width="2"/>
-                            <circle cx="5" cy="17" r="2" stroke-width="2"/>
-                            <circle cx="19" cy="17" r="2" stroke-width="2"/>
+                    @elseif ($item['type'] === 'sound')
+                        <!-- 4. Sound Icon -->
+                        <svg class="w-6 h-6 text-current" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <rect x="5.5" y="2.5" width="13" height="19" rx="2.5" />
+                            <circle cx="12" cy="7.5" r="2" />
+                            <circle cx="12" cy="7.5" r="0.75" fill="currentColor" />
+                            <circle cx="12" cy="15" r="3.5" />
+                            <circle cx="12" cy="15" r="1.25" />
                         </svg>
-                    @elseif (str_contains(strtolower($category['icon']), 'studio') || str_contains(strtolower($category['name']), 'studio'))
-                        <!-- Studio Icon -->
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    @elseif ($item['type'] === 'studio')
+                        <!-- 5. Studio Icon -->
+                        <svg class="w-6 h-6 text-current" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <rect x="4.5" y="3" width="15" height="18" rx="2" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 21v-4h4v4" />
+                            <rect x="7" y="6" width="3" height="3" rx="0.5" />
+                            <rect x="14" y="6" width="3" height="3" rx="0.5" />
+                            <rect x="7" y="11" width="3" height="3" rx="0.5" />
+                            <rect x="14" y="11" width="3" height="3" rx="0.5" />
                         </svg>
-                    @else
-                        <!-- Camera Cinema Icon -->
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    @elseif ($item['type'] === 'lighting')
+                        <!-- 6. Lighting Icon -->
+                        <svg class="w-6 h-6 text-current" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 2.5L5.5 13H12l-1 8.5L19.5 10H13l1-7.5z" />
                         </svg>
                     @endif
                 </div>
 
-                <!-- Title -->
-                <span class="text-xs font-bold text-[#000000] leading-tight line-clamp-2">
-                    {{ $category['name'] }}
+                <!-- Category Name Label -->
+                <span class="text-xs sm:text-sm font-bold text-[#000000] leading-snug tracking-tight font-['Montserrat',sans-serif]">
+                    {{ $item['name'] }}
                 </span>
             </a>
-        @empty
-            <div class="col-span-full py-8 text-center bg-[#ffffff] border border-[#e5e5e5] rounded-[4px] p-6">
-                <p class="text-xs text-gray-500">Belum ada kategori peralatan.</p>
-            </div>
-        @endforelse
+        @endforeach
     </div>
 </section>

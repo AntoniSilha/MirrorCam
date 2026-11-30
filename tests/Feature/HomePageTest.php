@@ -80,3 +80,17 @@ test('home page dynamically renders manually inputted tenant and product', funct
     $user->delete();
     $account->delete();
 });
+
+test('home page renders 6 popular equipment categories with correct labels and mirrorcam styling', function () {
+    $response = $this->get(route('home'));
+
+    $response->assertOk();
+    $response->assertSee('Kategori Peralatan Populer');
+    $response->assertSee('Camera');
+    $response->assertSee('Mic');
+    $response->assertSee('Handphone');
+    $response->assertSee('Sound');
+    $response->assertSee('Studio');
+    $response->assertSee('Lighting');
+    $response->assertSee('rounded-[4px]');
+});
