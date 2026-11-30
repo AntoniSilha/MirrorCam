@@ -6,11 +6,14 @@ use App\Models\DetailPemesananTenant;
 use App\Models\DurasiProduk;
 use App\Models\GaleriFotoProduk;
 use App\Models\ReviewUlasanTenant;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * @property int $id_produk
@@ -124,6 +127,91 @@ class Product extends Model
     public function scopeAvailable(Builder $query): Builder
     {
         return $query->where('total_stock_unit', '>', 0);
+    }
+
+    /**
+     * Hitung sisa unit yang tersedia secara aktual dan dinamis (SRS UC-11).
+     * Unit HANYA dianggap tidak tersedia jika sedang dalam rental aktif,
+     * soft-hold aktif yang belum kedaluwarsa, maintenance, atau toko libur.
+     */
+    public function getAvailableStock(?Carbon $startDate = null, ?Carbon $endDate = null): int
+    {
+        $totalStock = (int) ($this->attributes['total_stock_unit'] ?? 0);
+        if ($totalStock <= 0) {
+            return 0;
+        }
+
+        // Cek mode libur tenant
+        if ($this->relationLoaded('tenant')) {
+            if ($this->tenant?->mode_libur) {
+                return 0;
+            }
+        } elseif ($this->tenant()->where('mode_libur', true)->exists()) {
+            return 0;
+        }
+
+        // Cek status fisik unit jika ada kolom status atau status_ketersediaan
+        $statusFisik = strtolower((string) ($this->attributes['status'] ?? $this->attributes['status_ketersediaan'] ?? ''));
+        if (in_array($statusFisik, ['maintenance', 'perbaikan', 'rusak'], true)) {
+            return 0;
+        }
+
+        if (! Schema::hasTable('detail_pemesanan_tenants')) {
+            return $totalStock;
+        }
+
+        $now = Carbon::now();
+        $start = $startDate ? $startDate->copy() : $now->copy();
+        $end = $endDate ? $endDate->copy() : $start->copy()->addDay();
+
+        // Status pesanan yang dianggap AKTIF memblokir jadwal unit (SRS UC-11)
+        $activeStatuses = [
+            'pending_payment', 'menunggu pembayaran', 'menunggu_pembayaran',
+            'confirmed', 'terkonfirmasi', 'booking aktif', 'booking_aktif', 'active',
+            'ready_for_pickup', 'siap diambil', 'siap_diambil', 'menunggu_serah_terima',
+            'shipped', 'dikirim',
+            'in_use', 'sedang disewa', 'sedang_disewa', 'disewa',
+            'terlambat', 'overdue',
+        ];
+
+        // Status pesanan yang SUDAH SELESAI dan TIDAK LAGI memblokir unit
+        $completedStatuses = [
+            'selesai', 'completed', 'returned', 'dikembalikan',
+            'cancelled', 'dibatalkan', 'batal', 'expired', 'kadaluarsa',
+        ];
+
+        $activeBookingCount = DetailPemesananTenant::query()
+            ->where('id_produk', $this->id_produk)
+            ->where(function ($q) use ($start, $end) {
+                // Rentang tanggal tumpang tindih
+                $q->where('waktu_ambil_booking', '<', $end)
+                  ->where('waktu_kembali_booking', '>', $start);
+            })
+            ->where(function ($q) use ($activeStatuses, $now) {
+                $q->where(function ($sub) use ($activeStatuses) {
+                    foreach ($activeStatuses as $st) {
+                        $sub->orWhereRaw('LOWER(status_sewa) = ?', [strtolower($st)]);
+                    }
+                });
+
+                // Soft-hold 15 menit: status menunggu pembayaran hanya memblokir jika belum kedaluwarsa
+                $q->where(function ($sub) use ($now) {
+                    $sub->whereNotIn(DB::raw('LOWER(status_sewa)'), ['menunggu pembayaran', 'menunggu_pembayaran', 'pending_payment'])
+                        ->orWhere('created_at', '>=', $now->copy()->subMinutes(15));
+                });
+            })
+            ->whereNotIn(DB::raw('LOWER(status_sewa)'), $completedStatuses)
+            ->count();
+
+        return max(0, $totalStock - $activeBookingCount);
+    }
+
+    /**
+     * Periksa apakah produk tersedia untuk disewa pada rentang tanggal tertentu (SRS UC-11).
+     */
+    public function isAvailable(?Carbon $startDate = null, ?Carbon $endDate = null): bool
+    {
+        return $this->getAvailableStock($startDate, $endDate) > 0;
     }
 
     /**

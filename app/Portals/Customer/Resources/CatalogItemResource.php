@@ -64,7 +64,13 @@ class CatalogItemResource extends JsonResource
             ? (int) ($this->resource->total_stock_unit ?? 0)
             : (int) ($this->resource['total_stock_unit'] ?? $this->resource['stock'] ?? 0);
 
-        $isAvailable = $stock > 0;
+        $isAvailable = $isModel && method_exists($this->resource, 'isAvailable')
+            ? $this->resource->isAvailable()
+            : ($stock > 0);
+
+        $availableStock = $isModel && method_exists($this->resource, 'getAvailableStock')
+            ? $this->resource->getAvailableStock()
+            : ($isAvailable ? $stock : 0);
 
         return [
             'id' => $id,
@@ -81,12 +87,12 @@ class CatalogItemResource extends JsonResource
             'rating_text' => $reviews > 0
                 ? number_format($rating, 1, '.', '')." ({$reviews} ulasan)"
                 : 'Belum ada ulasan',
-            'stock' => $stock,
+            'stock' => $availableStock,
             'is_available' => $isAvailable,
-            'status_label' => $isAvailable ? 'Tersedia' : 'Habis Disewa',
+            'status_label' => $isAvailable ? 'Tersedia' : 'Tidak Tersedia',
             'status_style' => $isAvailable
                 ? ['bg' => '#dcfce7', 'text' => '#16a34a', 'label' => 'Tersedia']
-                : ['bg' => '#ffdad6', 'text' => '#ba1a1a', 'label' => 'Habis'],
+                : ['bg' => '#ffdad6', 'text' => '#ba1a1a', 'label' => 'Tidak Tersedia'],
         ];
     }
 }

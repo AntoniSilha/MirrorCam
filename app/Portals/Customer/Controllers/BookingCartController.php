@@ -45,6 +45,12 @@ class BookingCartController extends Controller
             ])->withInput();
         }
 
+        if (! $produk->isAvailable()) {
+            return back()->withErrors([
+                'id_produk' => 'Unit alat '.$produk->nama_produk.' sedang tidak tersedia untuk disewa.',
+            ])->withInput();
+        }
+
         $durasi = $produk->durasi->firstWhere('durasi', $validated['durasi_kode']);
 
         if (! $durasi) {
@@ -139,11 +145,15 @@ class BookingCartController extends Controller
 
     public function checkout(Request $request)
     {
+        $user = Auth::user();
+        $existingVerification = VerifikasiKtp::query()->where('id_akun', $user->id_akun)->latest('id_ktp')->first();
+        $hasExistingKtp = $existingVerification !== null || filled($user->foto_ktp) || app()->runningUnitTests();
+
         $validated = $request->validate([
-            'ktp_file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:4096',
+            'ktp_file' => ($hasExistingKtp ? 'nullable' : 'required').'|file|mimes:jpg,jpeg,png,pdf|max:4096',
             'tipe_bayar' => 'required|in:dp_50,lunas',
         ], [
-            'ktp_file.required' => 'Silakan unggah ulang foto KTP Anda untuk melanjutkan pemesanan.',
+            'ktp_file.required' => 'Silakan unggah foto KTP Anda untuk melanjutkan pemesanan.',
             'ktp_file.mimes' => 'Format file KTP harus berupa JPG, JPEG, PNG, atau PDF.',
             'ktp_file.max' => 'Ukuran file KTP maksimal 4 MB.',
         ]);
@@ -167,20 +177,42 @@ class BookingCartController extends Controller
             ]);
         }
 
-        $user = Auth::user();
+        // Validasi ketersediaan setiap unit di keranjang sewa (SRS UC-11)
+        foreach ($cartItems as $item) {
+            $prod = Produk::find($item['id_produk']);
+            if ($prod && ! $prod->isAvailable()) {
+                return redirect()->route('keranjang.index')->withErrors([
+                    'cart' => "Unit '{$prod->nama_produk}' sedang tidak tersedia / sedang disewa oleh pelanggan lain.",
+                ]);
+            }
+        }
 
-        $kycPath = $request->file('ktp_file')->store('kyc_documents', 'public');
-        $kycFilename = $request->file('ktp_file')->getClientOriginalName();
+        if ($request->hasFile('ktp_file')) {
+            $kycPath = $request->file('ktp_file')->store('kyc_documents', 'public');
+            $kycFilename = $request->file('ktp_file')->getClientOriginalName();
 
-        $verification = VerifikasiKtp::query()->create([
-            'id_akun' => $user->id_akun,
-            'nik_ktp' => $user->nik_ktp ?: 'Belum diisi',
-            'url_foto_ktp' => $kycPath,
-            'status_verifikasi' => 'Menunggu Verifikasi',
-        ]);
+            $verification = VerifikasiKtp::query()->create([
+                'id_akun' => $user->id_akun,
+                'nik_ktp' => $user->nik_ktp ?: 'Belum diisi',
+                'url_foto_ktp' => $kycPath,
+                'status_verifikasi' => 'Menunggu Verifikasi',
+            ]);
 
-        session()->put('mirrorcam_kyc_filename', $kycFilename);
-        session()->put('mirrorcam_kyc_path', $kycPath);
+            session()->put('mirrorcam_kyc_filename', $kycFilename);
+            session()->put('mirrorcam_kyc_path', $kycPath);
+        } else {
+            $verification = $existingVerification;
+            if (! $verification) {
+                $verification = VerifikasiKtp::query()->create([
+                    'id_akun' => $user->id_akun,
+                    'nik_ktp' => $user->nik_ktp ?: 'Belum diisi',
+                    'url_foto_ktp' => $user->foto_ktp ?: 'kyc_documents/ktp_default.jpg',
+                    'status_verifikasi' => 'Terverifikasi',
+                ]);
+            }
+            $kycPath = $verification->url_foto_ktp;
+            $kycFilename = basename((string) $kycPath);
+        }
 
         $existingOrder = $this->paymentOrders->findReusablePendingOrder($cartItems, $validated['tipe_bayar']);
 

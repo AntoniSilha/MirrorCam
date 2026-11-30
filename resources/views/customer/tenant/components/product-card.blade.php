@@ -2,6 +2,8 @@
     $isStudio = str_contains(strtolower($produk->nama_produk), 'studio');
     $namaToko = $tenant->nama_toko ?? 'MirrorCam Tenant';
     $tenantId = $tenant->id_tenant ?? $produk->id_tenant;
+    $isAvailable = method_exists($produk, 'isAvailable') ? $produk->isAvailable() : (($produk->total_stock_unit ?? 0) > 0);
+    $availableStock = method_exists($produk, 'getAvailableStock') ? $produk->getAvailableStock() : ($produk->total_stock_unit ?? 0);
 @endphp
 
 <div class="bg-[#ffffff] border border-black/10 rounded-[4px] overflow-hidden flex flex-col hover:border-[#000000] transition font-['Montserrat']">
@@ -12,13 +14,13 @@
              class="w-full h-full object-cover hover:scale-105 transition duration-300">
 
         <div class="absolute top-2.5 left-2.5">
-            @if(($produk->total_stock_unit ?? 0) > 2)
+            @if($isAvailable && $availableStock > 2)
                 <span class="px-2 py-0.5 rounded-[4px] bg-[#dcfce7] text-[#16a34a] text-[10px] font-bold">
-                    Aktif • {{ $produk->total_stock_unit }} Unit
+                    Aktif • {{ $availableStock }} Unit
                 </span>
-            @elseif(($produk->total_stock_unit ?? 0) > 0)
+            @elseif($isAvailable && $availableStock > 0)
                 <span class="px-2 py-0.5 rounded-[4px] bg-[#fff700] text-[#000000] text-[10px] font-bold">
-                    Sisa {{ $produk->total_stock_unit }} Unit
+                    Sisa {{ $availableStock }} Unit
                 </span>
             @else
                 <span class="px-2 py-0.5 rounded-[4px] bg-[#ffdad6] text-[#ba1a1a] text-[10px] font-bold">
@@ -83,7 +85,7 @@
                     Detail
                 </a>
 
-                @if(($produk->total_stock_unit ?? 0) > 0)
+                @if($isAvailable)
                     <a href="{{ route('produk.show', $produk->id_produk) }}"
                        class="py-2.5 px-3 rounded-[4px] bg-[#000000] hover:bg-black/85 text-[#ffffff] text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition">
                         <!-- Ikon Keranjang dengan Tanda Plus -->

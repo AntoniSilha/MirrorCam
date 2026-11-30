@@ -184,7 +184,27 @@
                 {{ $produk->deskripsi_lengkap ?? 'Peralatan produksi profesional terverifikasi inspeksi QC digital MirrorCam, siap digunakan untuk kebutuhan produksi komersial maupun sinematografi.' }}
             </p>
 
-            <div class="mt-7">
+            @php
+                $isUnitAvailable = method_exists($produk, 'isAvailable') ? $produk->isAvailable() : true;
+                $availableStockCount = method_exists($produk, 'getAvailableStock') ? $produk->getAvailableStock() : ($produk->total_stock_unit ?? 1);
+            @endphp
+
+            <!-- Status Ketersediaan Unit (SRS UC-11) -->
+            <div class="mt-4 flex items-center gap-2">
+                @if ($isUnitAvailable && ! ($tenant?->mode_libur ?? false))
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] text-xs font-bold bg-[#dcfce7] text-[#16a34a] border border-[#bbf7d0]">
+                        <span class="w-2 h-2 rounded-full bg-[#16a34a]"></span>
+                        Tersedia ({{ $availableStockCount }} Unit Siap Sewa)
+                    </span>
+                @else
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] text-xs font-bold bg-[#ffdad6] text-[#ba1a1a] border border-[#fca5a5]">
+                        <span class="w-2 h-2 rounded-full bg-[#ba1a1a]"></span>
+                        Tidak Tersedia ({{ ($tenant?->mode_libur ?? false) ? 'Toko Libur' : 'Sedang Disewa' }})
+                    </span>
+                @endif
+            </div>
+
+            <div class="mt-5">
                 <span class="text-3xl sm:text-4xl font-bold text-[#000000]"
                       x-text="selectedDurationOption ? 'Rp ' + new Intl.NumberFormat('id-ID').format(totalHarga) + ' / ' + selectedDurationLabel : 'Harga tidak tersedia'"></span>
             </div>
@@ -252,19 +272,30 @@
                 <input type="hidden" name="durasi_kode" :value="durasiKode">
                 <input type="hidden" name="durasi_label" :value="durasiLabel">
 
-                <button type="submit"
-                        :disabled="! selectedDuration || {{ $tenant?->mode_libur ? 'true' : 'false' }}"
-                        :class="! selectedDuration || {{ $tenant?->mode_libur ? 'true' : 'false' }}
-                            ? 'bg-black/30 cursor-not-allowed'
-                            : 'bg-[#000000] hover:bg-black/85 cursor-pointer'"
-                        class="w-full py-4 px-6 rounded-[4px] text-[#ffffff] text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
-                        <path d="M3 6h18"/>
-                        <path d="M16 10a4 4 0 0 1-8 0"/>
-                    </svg>
-                    <span x-text="{{ $tenant?->mode_libur ? "'Toko Sedang Libur'" : "selectedDuration ? 'Booking Sekarang' : 'Durasi Tidak Tersedia'" }}"></span>
-                </button>
+                @if (! $isUnitAvailable || ($tenant?->mode_libur ?? false))
+                    <button type="button"
+                            disabled
+                            class="w-full py-4 px-6 rounded-[4px] text-[#ffffff] text-sm font-semibold inline-flex items-center justify-center gap-2.5 bg-black/30 cursor-not-allowed">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                            <path d="M3 6h18"/>
+                            <path d="M16 10a4 4 0 0 1-8 0"/>
+                        </svg>
+                        <span>{{ ($tenant?->mode_libur ?? false) ? 'Toko Sedang Libur' : 'Unit Tidak Tersedia' }}</span>
+                    </button>
+                @else
+                    <button type="submit"
+                            :disabled="! selectedDuration"
+                            :class="! selectedDuration ? 'bg-black/30 cursor-not-allowed' : 'bg-[#000000] hover:bg-black/85 cursor-pointer'"
+                            class="w-full py-4 px-6 rounded-[4px] text-[#ffffff] text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                            <path d="M3 6h18"/>
+                            <path d="M16 10a4 4 0 0 1-8 0"/>
+                        </svg>
+                        <span x-text="selectedDuration ? 'Booking Sekarang' : 'Durasi Tidak Tersedia'">Booking Sekarang</span>
+                    </button>
+                @endif
             </form>
         </div>
 

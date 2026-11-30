@@ -3,6 +3,7 @@
 namespace App\Modules\CatalogAndInventory\UseCases;
 
 use App\Modules\CatalogAndInventory\Models\Product;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
@@ -74,7 +75,29 @@ class SearchCatalogUseCase
                 });
             }
 
-            return $query->get();
+            $products = $query->get();
+
+            // Filter ketersediaan unit berdasarkan rentang tanggal yang dipilih (SRS UC-11)
+            $startDate = null;
+            $endDate = null;
+            try {
+                if (! empty($filters['start_date'])) {
+                    $startDate = Carbon::parse($filters['start_date']);
+                }
+                if (! empty($filters['end_date'])) {
+                    $endDate = Carbon::parse($filters['end_date']);
+                }
+            } catch (\Throwable) {
+                // Abaikan kesalahan parsing tanggal format tidak valid
+            }
+
+            if ($startDate || $endDate) {
+                $products = $products->filter(function (Product $product) use ($startDate, $endDate) {
+                    return $product->isAvailable($startDate, $endDate);
+                })->values();
+            }
+
+            return $products;
         }
 
         return collect();
