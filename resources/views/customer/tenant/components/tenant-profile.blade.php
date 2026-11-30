@@ -22,11 +22,19 @@
                 </p>
 
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-black/70 mt-2.5">
-                    {{-- map-pin --}}
-                    <span class="flex items-center gap-1">
-                        <svg class="{{ $svg }} text-black/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                        {{ $tenant->alamat_toko ?? $tenant->kota }}
-                    </span>
+                   {{-- map-pin --}}
+                 @php
+                     $tenantAddress = $tenant->alamat_toko ?? $tenant->kota ?? 'Banyuwangi, Jawa Timur';
+                     $tenantDirectionsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' . urlencode($tenantAddress);
+                 @endphp
+                 <a href="{{ $tenantDirectionsUrl }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Lihat rute ke alamat toko mitra"
+                    class="flex items-center gap-1 hover:text-black hover:underline">
+                     <svg class="{{ $svg }} text-black/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                     {{ $tenantAddress }}
+                 </a>
 
                     {{-- star --}}
                     <span class="flex items-center gap-1 font-semibold text-[#000000]">

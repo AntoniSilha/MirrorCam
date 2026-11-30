@@ -223,27 +223,31 @@
                 @error('alamatToko') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
 
-            {{-- Preview Peta Lokasi --}}
-            @php
-                $mapQuery = urlencode($alamatToko ?: 'Banyuwangi, Jawa Timur');
-            @endphp
-            <div class="relative mt-4 h-44 w-full overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100">
-                <iframe
-                    title="Peta Lokasi Toko"
-                    class="h-full w-full grayscale-[65%] contrast-[1.05]"
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade"
-                    src="https://maps.google.com/maps?q={{ $mapQuery }}&t=&z=15&ie=UTF8&iwloc=&output=embed">
-                </iframe>
-                <div class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-md border border-neutral-200 bg-white/95 px-3 py-1 text-center shadow-sm">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-neutral-900">
-                        {{ \Illuminate\Support\Str::limit($alamatToko ?: 'LOKASI TOKO TENANT', 42) }}
-                    </p>
-                    @if ($koordinatLokasi)
-                        <p class="text-[9px] text-neutral-500">{{ $koordinatLokasi }}</p>
-                    @endif
-                </div>
-            </div>
+           {{-- Preview Peta Lokasi --}}
+         @php
+             $mapQuery = urlencode($alamatToko ?: 'Banyuwangi, Jawa Timur');
+             $directionsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' . $mapQuery;
+         @endphp
+         <div class="relative mt-4 h-44 w-full overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100">
+             <iframe
+                 title="Peta Lokasi Toko"
+                 class="h-full w-full grayscale-[65%] contrast-[1.05]"
+                 loading="lazy"
+                 referrerpolicy="no-referrer-when-downgrade"
+                 src="https://maps.google.com/maps?q={{ $mapQuery }}&t=&z=15&ie=UTF8&iwloc=&output=embed">
+             </iframe>
+             <a href="{{ $directionsUrl }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-md border border-neutral-200 bg-white/95 px-3 py-1.5 text-center shadow-sm transition hover:bg-neutral-50">
+                 <p class="text-[10px] font-bold uppercase tracking-wider text-neutral-900">
+                     {{ \Illuminate\Support\Str::limit($alamatToko ?: 'LOKASI TOKO TENANT', 42) }} &nearr;
+                 </p>
+                 @if ($koordinatLokasi)
+                     <p class="text-[9px] text-neutral-500">{{ $koordinatLokasi }}</p>
+                 @endif
+             </a>
+         </div>
         </div>
 
         {{-- 4. REKENING BANK PENCAIRAN SALDO SEWA --}}
