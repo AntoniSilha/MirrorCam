@@ -77,18 +77,28 @@ class User extends Authenticatable
         return $this->initials();
     }
 
-    public function getAvatarUrlAttribute(): ?string
-    {
-        $avatar = $this->avatar;
+    public function getAvatarUrlAttribute(): string
+{
+    $defaultAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80';
 
-        if (! $avatar) {
-            return null;
+    // Jika role mitra, prioritaskan foto/logo toko dari relasi tenant (dashboard mitra)
+    if ($this->role === 'mitra') {
+        $logoToko = $this->tenant?->logo_toko ?? $this->tenant?->url_logo ?? null;
+        if (!empty($logoToko)) {
+            return str_starts_with($logoToko, 'http')
+                ? $logoToko
+                : asset('storage/' . ltrim($logoToko, '/'));
         }
-
-        if (str_starts_with($avatar, 'http://') || str_starts_with($avatar, 'https://') || str_starts_with($avatar, '/')) {
-            return $avatar;
-        }
-
-        return Storage::disk('public')->url($avatar);
     }
+
+    // Jika role user (atau mitra yang belum upload logo toko), cek foto profil user
+    $avatar = $this->avatar ?? $this->foto_profil ?? null;
+    if (!empty($avatar)) {
+        return str_starts_with($avatar, 'http')
+            ? $avatar
+            : asset('storage/' . ltrim($avatar, '/'));
+    }
+
+    return $defaultAvatar;
+}
 }

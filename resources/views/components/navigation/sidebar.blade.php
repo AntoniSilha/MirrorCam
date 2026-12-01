@@ -3,7 +3,7 @@
 @php
     $userName = $user['nama_lengkap_ktp'] ?? auth()->user()?->name ?? 'Antoni Silha';
     $userRole = $user['role'] ?? 'User';
-    $userAvatar = $user['avatar'] ?? auth()->user()?->avatar_url ?? null;
+    $userAvatar = $user['avatar'] ?? auth()->user()?->avatar_url;
     $userInitials = $user['initials'] ?? (auth()->user() && method_exists(auth()->user(), 'initials') ? auth()->user()->initials() : 'AS');
     $isOrdersActive = request()->routeIs('dashboard');
     $isProfileActive = request()->routeIs('profile.*');
@@ -68,8 +68,7 @@
         <div class="border border-neutral-200 rounded-lg p-2.5 flex items-center justify-between bg-white shadow-2xs hover:border-neutral-300 transition">
             <div class="flex items-center gap-2.5 min-w-0">
                 @if ($userAvatar)
-                    <img src="{{ $userAvatar }}" alt="{{ $userName }}" class="w-8 h-8 rounded-full object-cover border border-neutral-200 shrink-0" />
-                @else
+<img src="{{ $userAvatar }}" alt="{{ $userName }}" class="w-8 h-8 rounded-full object-cover border border-neutral-200 shrink-0" />                @else
                     <div class="w-8 h-8 rounded-full bg-[#d9d9d9] text-black font-bold flex items-center justify-center text-xs shrink-0">
                         {{ $userInitials }}
                     </div>
