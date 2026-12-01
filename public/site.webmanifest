@@ -1,0 +1,30 @@
+{
+    "name": "MirrorCam — Sewa Kamera, Lensa & Studio Multi-Tenant",
+    "short_name": "MirrorCam",
+    "description": "Platform sewa kamera, lensa, lighting, audio, dan studio lintas tenant dengan verifikasi keamanan terpadu.",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#f9f9f9",
+    "theme_color": "#0A0A0B",
+    "icons": [
+        {
+            "src": "/favicon-192x192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/favicon-512x512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/apple-touch-icon.png",
+            "sizes": "180x180",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}

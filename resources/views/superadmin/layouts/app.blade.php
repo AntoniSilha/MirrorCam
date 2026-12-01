@@ -7,8 +7,7 @@
 
     <title>@yield('title', 'SuperAdmin — MirrorCam Multi-Tenant Rental')</title>
 
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <x-favicon />
 
     <x-fonts.montserrat />
 

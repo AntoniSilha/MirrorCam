@@ -203,7 +203,7 @@ class TenantApprovalService
         $oldStatus = $tenant->status_mitra;
         $justification = $reason ?: 'Pelanggaran ketentuan operasional atau penangguhan administratif platform';
 
-        $newStatus = 'suspend';
+        $newStatus = 'noverified';
         $tenant->update(['status_mitra' => $newStatus]);
 
         AuditLog::record(

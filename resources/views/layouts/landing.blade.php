@@ -8,8 +8,7 @@
     <title>@yield('title', 'MirrorCam — Sewa Kamera, Lensa & Studio Lintas Tenant')</title>
     <meta name="description" content="Platform sewa kamera, lensa cinema, lighting, audio & studio lintas tenant terpercaya di Indonesia dengan verifikasi keamanan terpadu.">
 
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <x-favicon />
 
     <!-- Montserrat Font Family (Google Fonts) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -7,6 +7,8 @@
 
     <title>{{ $title ?? 'MirrorCam - Dashboard User' }}</title>
 
+    <x-favicon />
+
     <x-fonts.montserrat />
 
     <!-- Styles / Scripts -->

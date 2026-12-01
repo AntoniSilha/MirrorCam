@@ -7,6 +7,8 @@
 
     <title>{{ $title ?? 'Dashboard Mitra - MirrorCam' }}</title>
 
+    <x-favicon />
+
     <x-fonts.montserrat />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
