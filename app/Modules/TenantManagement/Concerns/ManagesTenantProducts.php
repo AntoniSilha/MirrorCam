@@ -7,7 +7,6 @@ use App\Models\GaleriFotoProduk;
 use App\Models\KategoriProduk;
 use App\Models\Produk;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -152,7 +151,7 @@ trait ManagesTenantProducts
                     if ($path) {
                         GaleriFotoProduk::query()->create([
                             'id_produk' => $product->id_produk,
-                            'url_foto_produk' => Storage::disk('public')->url($path),
+                            'url_foto_produk' => $path,
                         ]);
                     }
                 }
@@ -283,7 +282,7 @@ trait ManagesTenantProducts
 
                 GaleriFotoProduk::query()->create([
                     'id_produk' => $produk->id_produk,
-                    'url_foto_produk' => Storage::disk('public')->url($path),
+                    'url_foto_produk' => $path,
                 ]);
             }
         });
