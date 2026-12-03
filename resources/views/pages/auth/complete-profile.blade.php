@@ -1,38 +1,38 @@
 <x-layouts.auth>
-    <div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm max-w-5xl w-full border border-gray-100">
-        <div class="mb-6">
-            <h1 class="text-2xl font-bold mb-1 text-gray-900">Lengkapi Identitas Penyewa</h1>
-            <p class="text-gray-500 text-sm">Akun Google berhasil terhubung. Lengkapi data diri Anda untuk kemudahan sewa
+    <div class="w-full max-w-5xl rounded-lg border border-gray-100 bg-white p-4 shadow-sm sm:p-8">
+        <div class="mb-5 sm:mb-6">
+            <h1 class="mb-1 text-xl font-bold text-gray-900 sm:text-2xl">Lengkapi Identitas Penyewa</h1>
+            <p class="text-xs leading-relaxed text-gray-500 sm:text-sm">Akun Google berhasil terhubung. Lengkapi data diri Anda untuk kemudahan sewa
                 kamera dan keamanan transaksi di Mirror Cam.</p>
         </div>
 
 
         @if (session('error'))
             <div id="error-toast"
-                class="fixed top-10 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-2xl shadow-lg p-4 rounded-md bg-red-50 border border-red-200 flex items-start transition-opacity duration-500 ease-in-out opacity-100">
+                class="fixed inset-x-4 top-4 z-50 mx-auto flex max-w-2xl items-start rounded-md border border-red-200 bg-red-50 p-3 shadow-lg transition-opacity duration-500 ease-in-out opacity-100 sm:p-4">
                 <svg class="w-5 h-5 text-red-500 mr-3 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
-                <div>
+                <div class="min-w-0 flex-1">
                     <h3 class="text-sm font-semibold text-red-800">Verifikasi KTP Gagal</h3>
-                    <p class="text-xs text-red-600 mt-1">{{ session('error') }}</p>
+                    <p class="mt-1 break-words text-xs text-red-600">{{ session('error') }}</p>
                 </div>
             </div>
         @endif
 
         @if ($errors->any())
             <div id="validation-toast"
-                class="fixed top-10 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-2xl shadow-lg p-4 rounded-md bg-red-50 border border-red-200 flex items-start transition-opacity duration-500 ease-in-out opacity-100">
+                class="fixed inset-x-4 top-4 z-50 mx-auto flex max-w-2xl items-start rounded-md border border-red-200 bg-red-50 p-3 shadow-lg transition-opacity duration-500 ease-in-out opacity-100 sm:p-4">
                 <svg class="w-5 h-5 text-orange-500 mr-3 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
-                <div>
+                <div class="min-w-0 flex-1">
                     <h3 class="text-sm font-semibold text-orange-800">Validasi Form Gagal</h3>
-                    <ul class="text-xs text-orange-600 mt-1 list-disc pl-4">
+                    <ul class="mt-1 list-disc break-words pl-4 text-xs text-orange-600">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -44,21 +44,21 @@
         <form action="{{ route('simpan.profile') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
-                <div class="flex flex-col">
+            <div class="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2 md:gap-x-10 md:gap-y-6">
+                <div class="flex min-w-0 flex-col">
                     <!-- Notifikasi Akun Google -->
-                    <div class="flex justify-between items-center bg-gray-50 p-3 rounded mb-5 border border-gray-200">
-                        <div class="flex items-center">
+                    <div class="mb-5 flex flex-col gap-2 rounded border border-gray-200 bg-gray-50 p-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex min-w-0 items-center">
                             <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google"
-                                class="h-5 w-5 mr-3">
-                            <div>
-                                <p class="text-[10px] tracking-wider text-gray-500 font-bold uppercase mb-0.5">AKUN
+                                class="mr-3 h-5 w-5 shrink-0">
+                            <div class="min-w-0">
+                                <p class="mb-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500">AKUN
                                     GOOGLE TERHUBUNG</p>
-                                <p class="font-semibold text-sm text-gray-900">
+                                <p class="break-all text-sm font-semibold text-gray-900">
                                     {{ session('google_email', 'dimas.anggaraksa@gmail.com') }}</p>
                             </div>
                         </div>
-                        <div class="flex items-center text-green-600">
+                        <div class="flex shrink-0 items-center self-start text-green-600 sm:self-auto">
                             <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd"
                                     d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
@@ -81,7 +81,7 @@
                                 </svg>
                             </div>
                             <input type="text" name="nama_lengkap_ktp"
-                                class="w-full border border-gray-300 rounded pl-10 p-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-black @error('nama_lengkap_ktp') border-red-500 @enderror"
+                                class="w-full border border-gray-300 rounded pl-10 p-2.5 text-base sm:text-sm focus:outline-none focus:ring-1 focus:ring-black @error('nama_lengkap_ktp') border-red-500 @enderror"
                                 value="{{ old('nama_lengkap_ktp', session('google_name')) }}"
                                 placeholder="Masukkan nama lengkap" required>
                         </div>
@@ -95,7 +95,7 @@
                             <span
                                 class="inline-flex items-center px-3 border border-r-0 border-gray-300 rounded-l bg-gray-50 text-gray-700 text-sm font-semibold">+62</span>
                             <input type="text" name="no_whatsapp" maxlength="13"
-                                class="w-full border border-gray-300 rounded-r p-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-black @error('no_whatsapp') border-red-500 @enderror"
+                                class="w-full border border-gray-300 rounded-r p-2.5 text-base sm:text-sm focus:outline-none focus:ring-1 focus:ring-black @error('no_whatsapp') border-red-500 @enderror"
                                 value="{{ old('no_whatsapp') }}" placeholder="812-3456-7890" required>
                         </div>
                     </div>
@@ -113,7 +113,7 @@
                                 </svg>
                             </div>
                             <input type="text" name="nik_ktp" maxlength="16"
-                                class="w-full border border-gray-300 rounded pl-10 p-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-black @error('nik_ktp') border-red-500 @enderror"
+                                class="w-full border border-gray-300 rounded pl-10 p-2.5 text-base sm:text-sm focus:outline-none focus:ring-1 focus:ring-black @error('nik_ktp') border-red-500 @enderror"
                                 value="{{ old('nik_ktp') }}" placeholder="3174xxxxxxxxxxxx" required>
                         </div>
                     </div>
@@ -121,17 +121,17 @@
                 </div>
 
                 <!-- Dokumen & Persetujuan -->
-                <div class="flex flex-col h-full">
+                <div class="flex min-w-0 flex-col md:h-full">
                     <!-- Upload Foto Fisik KTP Asli -->
                     <div class="mb-3">
-                        <div class="flex justify-between items-end mb-1.5">
+                        <div class="mb-1.5 flex flex-wrap items-end justify-between gap-1">
                             <label class="block text-sm font-semibold text-gray-800">Upload Foto Fisik KTP Asli <span
                                     class="text-red-500">*</span></label>
                             <span class="text-[11px] font-semibold text-gray-500">Maksimal 5 MB</span>
                         </div>
 
                         <label
-                            class="flex flex-col items-center justify-center w-full h-28 border-2 border-gray-200 border-dashed rounded cursor-pointer bg-white hover:bg-gray-50 transition relative overflow-hidden">
+                            class="relative flex h-32 w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded border-2 border-dashed border-gray-200 bg-white transition hover:bg-gray-50 sm:h-28">
 
                             <div id="dropzone-default" class="flex flex-col items-center justify-center pt-4 pb-4">
                                 <div class="bg-gray-100 p-2 rounded mb-2">
@@ -150,7 +150,7 @@
                             <div id="dropzone-preview"
                                 class="hidden flex items-center justify-between w-full h-full p-3 bg-gray-50 border border-green-200">
                                 <img id="ktp-preview-img"
-                                    class="h-full w-24 object-cover rounded border border-gray-200" src="#"
+                                    class="h-full w-20 shrink-0 rounded border border-gray-200 object-cover sm:w-24" src="#"
                                     alt="Preview KTP" />
                                 <div class="flex flex-col text-left ml-3 flex-1 overflow-hidden">
                                     <span
@@ -167,7 +167,7 @@
                                     <p id="ktp-file-size" class="text-[10px] text-gray-500 mt-0.5"></p>
                                 </div>
                                 <span
-                                    class="text-xs text-black font-bold underline hover:text-gray-600 ml-2">Ganti</span>
+                                    class="ml-2 shrink-0 text-xs font-bold text-black underline hover:text-gray-600">Ganti</span>
                             </div>
 
                             <input type="file" name="foto_ktp" id="foto_ktp_input" class="hidden"
@@ -188,7 +188,7 @@
                     </div>
 
                     <!-- Checkbox Persetujuan-->
-                    <div class="mt-auto mb-5 flex items-start">
+                    <div class="mb-5 mt-2 flex items-start md:mt-auto">
                         <input type="checkbox" id="persetujuan" name="persetujuan"
                             class="mt-0.5 w-4 h-4 text-black border-gray-300 rounded focus:ring-black" required>
                         <label for="persetujuan" class="ml-2.5 text-[11px] text-gray-500 leading-relaxed">

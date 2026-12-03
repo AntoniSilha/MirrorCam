@@ -11,12 +11,14 @@
     @livewireStyles
 </head>
 
-<body class="font-sans text-gray-900 antialiased bg-gray-50 overflow-hidden">
+<body class="font-sans text-gray-900 antialiased bg-gray-50">
 
-    <x-navigation.topbar />
+    <div class="flex min-h-screen w-full flex-col">
+        <x-navigation.topbar />
 
-    <div class="min-h-screen flex flex-col items-center pt-10 sm:pt-16 pb-20">
-        {{ $slot }}
+        <main class="flex w-full flex-1 flex-col items-center px-4 py-6 sm:px-6 sm:py-10">
+            {{ $slot }}
+        </main>
     </div>
 
     @livewireScripts
