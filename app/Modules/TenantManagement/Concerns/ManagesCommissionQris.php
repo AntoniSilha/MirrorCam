@@ -5,6 +5,7 @@ namespace App\Modules\TenantManagement\Concerns;
 use App\Models\DetailPemesananTenant;
 use App\Models\KomisiPlatform;
 use App\Models\Tenant;
+use App\Modules\TenantManagement\Services\TenantCommissionSuspensionService;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -30,7 +31,7 @@ trait ManagesCommissionQris
             ->whereIn('id_pemesanan', $bookingIds)
             ->where(function ($query): void {
                 $query->whereNull('status_komisi')
-                    ->orWhereRaw('LOWER(status_komisi) != ?', ['lunas']);
+                    ->orWhereRaw('LOWER(status_komisi) NOT IN (?, ?)', ['lunas', 'selesai']);
             })
             ->get();
 
@@ -53,8 +54,14 @@ trait ManagesCommissionQris
             }
         });
 
+        $restored = app(TenantCommissionSuspensionService::class)->restoreTenantIfCommissionSettled($tenant->fresh());
         unset($this->dashboard);
 
-        session()->flash('status', 'Setoran komisi melalui Transfer Bank berhasil dikonfirmasi (Ref: '.$reference.').');
+        $message = 'Setoran komisi melalui Transfer Bank berhasil dikonfirmasi (Ref: '.$reference.').';
+        if ($restored) {
+            $message .= ' Status toko Anda telah otomatis diaktifkan kembali.';
+        }
+
+        session()->flash('status', $message);
     }
 }

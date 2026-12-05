@@ -1,10 +1,11 @@
 <?php
 use App\Models\Tenant;
 use App\Modules\TenantManagement\Concerns\BuildsRevenueChart;
+use App\Modules\TenantManagement\Concerns\ManagesCommissionQris;
 use App\Modules\TenantManagement\Concerns\ManagesTenantProducts;
 use App\Modules\TenantManagement\Concerns\ManagesTenantProfile;
+use App\Modules\TenantManagement\Services\TenantCommissionSuspensionService;
 use App\Modules\TenantManagement\UseCases\GetTenantDashboardMetricsUseCase;
-use App\Modules\TenantManagement\Concerns\ManagesCommissionQris;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -18,10 +19,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 new #[Title('Dashboard Mitra - MirrorCam')] #[Layout('components.layouts.mitra')] class extends Component
 {
     use BuildsRevenueChart;
+    use ManagesCommissionQris;
     use ManagesTenantProducts;
     use ManagesTenantProfile;
     use WithFileUploads;
-    use ManagesCommissionQris;
 
     public string $section = 'ringkasan';
 
@@ -59,6 +60,8 @@ new #[Title('Dashboard Mitra - MirrorCam')] #[Layout('components.layouts.mitra')
 
     public function mount(): void
     {
+        app(TenantCommissionSuspensionService::class)->enforceFirstOfMonthPolicy();
+
         $tenant = $this->tenant();
 
         $this->maintenanceMode = (bool) ($tenant?->mode_libur ?? false);
@@ -381,6 +384,31 @@ new #[Title('Dashboard Mitra - MirrorCam')] #[Layout('components.layouts.mitra')
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                             </svg>
                         </button>
+                    </div>
+                @endif
+
+                @if (strtolower($dashboard['tenant']['status_mitra'] ?? $this->tenant()?->status_mitra ?? '') === 'ditangguhkan')
+                    <div class="mb-5 flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.66 18h16.68a1 1 0 00.87-1.5l-7.5-13a1 1 0 00-1.74 0z" />
+                                </svg>
+                            </span>
+                            <div>
+                                <p class="text-sm font-bold text-amber-950">Akun Tenant Sedang Ditangguhkan</p>
+                                <p class="mt-0.5 text-xs leading-relaxed text-amber-800">
+                                    Sesuai kebijakan evaluasi tanggal 1, toko Anda ditangguhkan sementara dari katalog penyewaan hingga tanggungan komisi platform disetorkan.
+                                </p>
+                            </div>
+                        </div>
+
+                        @if ($section !== 'komisi')
+                            <button type="button" wire:click="showSection('komisi')"
+                                class="inline-flex shrink-0 items-center justify-center rounded-lg bg-black px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800">
+                                Setor Komisi Sekarang
+                            </button>
+                        @endif
                     </div>
                 @endif
 
