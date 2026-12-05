@@ -17,11 +17,11 @@ return new class extends Migration
             ->update(['status_mitra' => 'verified']);
 
         DB::table('tenants')
-            ->whereNotIn('status_mitra', ['verified'])
+            ->whereNotIn('status_mitra', ['verified', 'ditangguhkan'])
             ->update(['status_mitra' => 'noverified']);
 
         Schema::table('tenants', function (Blueprint $table) {
-            $table->enum('status_mitra', ['verified', 'noverified'])->change();
+            $table->enum('status_mitra', ['verified', 'noverified', 'ditangguhkan'])->default('noverified')->change();
         });
     }
 
