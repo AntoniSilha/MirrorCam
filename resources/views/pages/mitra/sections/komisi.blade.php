@@ -23,10 +23,10 @@
             </div>
 
             @if ($billing['has_bill'])
-                <button type="button" wire:click="generateCommissionQris"
+                <a href="#konfirmasi-pembayaran"
                     class="inline-flex items-center justify-center whitespace-nowrap rounded-md bg-black px-5 py-3 text-xs font-semibold text-white transition hover:bg-neutral-800">
                     Bayar Sekarang
-                </button>
+                </a>
             @else
                 <button type="button" disabled class="inline-flex cursor-not-allowed items-center justify-center whitespace-nowrap rounded-md bg-[#e9e9e9] px-5 py-3 text-xs font-semibold text-neutral-400">
                     Bayar Sekarang
@@ -51,52 +51,6 @@
     </div>
 
     <div class="grid gap-5 lg:grid-cols-2">
-        <div id="qris-pembayaran" class="scroll-mt-24 rounded-xl border border-neutral-200 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] md:p-7">
-            <div class="flex items-start justify-between gap-3">
-                <h2 class="text-base font-bold tracking-tight text-black md:text-lg">Pembayaran via QRIS</h2>
-                <span class="text-sm font-bold tracking-wide text-black">QRIS</span>
-            </div>
-            <p class="mt-3 text-xs leading-relaxed text-neutral-500 md:text-sm">Bayar komisi dengan memindai QRIS melalui aplikasi bank atau dompet digital yang mendukung QRIS.</p>
-
-            <div class="mt-5 rounded-lg border border-neutral-200 bg-[#f4f4f5] px-5 py-6">
-                @if ($billing['has_bill'] && $billing['qris_data_uri'])
-                    <div class="flex flex-col items-center gap-3">
-                        <div class="rounded-xl border border-neutral-200 bg-white p-3 shadow-xs">
-                            <img src="{{ $billing['qris_data_uri'] }}" alt="QRIS Pembayaran Komisi" class="h-44 w-44">
-                        </div>
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-                            <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-600"></span>
-                            QRIS Aktif &amp; Siap Dipindai
-                        </span>
-                        <p class="text-center text-xs leading-relaxed text-neutral-600">
-                            Nominal <strong class="text-black">{{ $this->rupiah($billing['amount']) }}</strong> &middot; {{ $billing['periode'] }}<br>
-                            <span class="font-mono text-[11px] text-neutral-500">Ref. {{ $billing['reference'] }}</span>
-                        </p>
-
-                        <button type="button" wire:click="confirmCommissionQrisPayment" wire:loading.attr="disabled"
-                            class="mt-1 inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-60">
-                            <span wire:loading.remove wire:target="confirmCommissionQrisPayment">Konfirmasi Pembayaran Otomatis</span>
-                            <span wire:loading wire:target="confirmCommissionQrisPayment">Memverifikasi Pembayaran...</span>
-                        </button>
-                    </div>
-                @else
-                    <div class="flex flex-col items-center gap-3 py-3 text-center">
-                        <span class="flex h-11 w-11 items-center justify-center rounded-lg bg-[#e9e9e9] text-neutral-500">
-                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zM14 14h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2z" />
-                            </svg>
-                        </span>
-                        <p class="text-sm font-bold text-black">
-                            {{ ! empty($billing['paid_history']) ? 'Semua Tagihan Komisi Lunas' : 'QRIS belum tersedia' }}
-                        </p>
-                        <p class="text-[11px] leading-relaxed text-neutral-500">
-                            {{ ! empty($billing['paid_history']) ? 'Tidak ada tanggungan komisi yang belum dibayar saat ini.' : 'QRIS tersedia setelah tagihan diterbitkan. Belum ada kode pembayaran yang dapat dipindai.' }}
-                        </p>
-                    </div>
-                @endif
-            </div>
-        </div>
-
         <div class="rounded-xl border border-neutral-200 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] md:p-7">
             <div class="flex items-center gap-2.5">
                 <span class="flex h-6 w-6 items-center justify-center text-black">
@@ -123,6 +77,49 @@
                 </div>
             </dl>
         </div>
+
+        <div id="konfirmasi-pembayaran" class="scroll-mt-24 rounded-xl border border-neutral-200 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] md:p-7">
+            <div class="flex items-start justify-between gap-3">
+                <h2 class="text-base font-bold tracking-tight text-black md:text-lg">Konfirmasi Setoran Komisi</h2>
+                <span class="rounded-md bg-neutral-100 px-2.5 py-1 text-[11px] font-bold tracking-wide text-black">TRANSFER BANK</span>
+            </div>
+            <p class="mt-3 text-xs leading-relaxed text-neutral-500 md:text-sm">Transfer nominal tanggungan ke rekening PT. MirrorCam di samping, lalu konfirmasi pelunasan setoran komisi Anda.</p>
+
+            <div class="mt-5 rounded-lg border border-neutral-200 bg-[#f4f4f5] px-5 py-6">
+                @if ($billing['has_bill'])
+                    <div class="flex flex-col items-center gap-3 text-center">
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                            <span class="h-1.5 w-1.5 rounded-full bg-amber-600"></span>
+                            Menunggu Pelunasan Komisi
+                        </span>
+                        <p class="text-xs leading-relaxed text-neutral-600">
+                            Nominal wajib setor <strong class="text-black">{{ $this->rupiah($billing['amount']) }}</strong> &middot; {{ $billing['periode'] }}<br>
+                            <span class="font-mono text-[11px] text-neutral-500">Ref. {{ $billing['reference'] }}</span>
+                        </p>
+
+                        <button type="button" wire:click="confirmCommissionPayment" wire:loading.attr="disabled"
+                            class="mt-1 inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-60">
+                            <span wire:loading.remove wire:target="confirmCommissionPayment">Konfirmasi Setoran Komisi</span>
+                            <span wire:loading wire:target="confirmCommissionPayment">Memproses Setoran...</span>
+                        </button>
+                    </div>
+                @else
+                    <div class="flex flex-col items-center gap-3 py-3 text-center">
+                        <span class="flex h-11 w-11 items-center justify-center rounded-lg bg-[#e9e9e9] text-neutral-600">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </span>
+                        <p class="text-sm font-bold text-black">
+                            {{ ! empty($billing['paid_history']) ? 'Semua Tagihan Komisi Lunas' : 'Belum Ada Tagihan Komisi' }}
+                        </p>
+                        <p class="text-[11px] leading-relaxed text-neutral-500">
+                            {{ ! empty($billing['paid_history']) ? 'Tidak ada tanggungan komisi yang belum dibayar saat ini.' : 'Tagihan komisi akan muncul secara otomatis setelah terdapat transaksi penyewaan.' }}
+                        </p>
+                    </div>
+                @endif
+            </div>
+        </div>
     </div>
 
     <div class="rounded-xl border border-neutral-200 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] md:p-7">
@@ -139,15 +136,15 @@
             <div class="flex items-start gap-3">
                 <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#f1f1f1] text-[11px] font-bold text-black">2</span>
                 <div>
-                    <p class="text-xs font-bold text-black md:text-sm">Pilih Bayar Sekarang</p>
-                    <p class="mt-1 text-[11px] leading-relaxed text-neutral-500">QRIS pembayaran akan tersedia setelah tagihan diterbitkan.</p>
+                    <p class="text-xs font-bold text-black md:text-sm">Transfer ke rekening tujuan</p>
+                    <p class="mt-1 text-[11px] leading-relaxed text-neutral-500">Lakukan transfer sesuai nominal tanggungan ke rekening PT. MirrorCam.</p>
                 </div>
             </div>
             <div class="flex items-start gap-3">
                 <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#f1f1f1] text-[11px] font-bold text-black">3</span>
                 <div>
-                    <p class="text-xs font-bold text-black md:text-sm">Pindai dan bayar</p>
-                    <p class="mt-1 text-[11px] leading-relaxed text-neutral-500">Periksa penerima serta nominal di aplikasi, lalu simpan bukti pembayaran.</p>
+                    <p class="text-xs font-bold text-black md:text-sm">Konfirmasi setoran</p>
+                    <p class="mt-1 text-[11px] leading-relaxed text-neutral-500">Klik tombol konfirmasi setoran agar status pelunasan komisi tercatat di sistem.</p>
                 </div>
             </div>
         </div>
@@ -156,7 +153,7 @@
     @if (! empty($billing['paid_history']))
         <div class="rounded-xl border border-neutral-200 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] md:p-7">
             <h2 class="text-base font-bold tracking-tight text-black md:text-lg">Riwayat Pelunasan Komisi</h2>
-            <p class="mt-1 text-xs text-neutral-500">Daftar pembayaran komisi platform yang telah diverifikasi otomatis melalui QRIS.</p>
+            <p class="mt-1 text-xs text-neutral-500">Daftar pembayaran komisi platform yang telah disetorkan ke PT. MirrorCam.</p>
 
             <div class="mt-4 overflow-x-auto">
                 <table class="w-full text-left text-xs">

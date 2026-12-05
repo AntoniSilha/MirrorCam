@@ -27,7 +27,7 @@ class GetTenantDashboardMetricsUseCase
             ->where('id_akun_pemilik', $user->id_akun)
             ->first();
 
-        if (! $tenant) {
+        if (!$tenant) {
             return $this->emptyData($user);
         }
 
@@ -55,7 +55,7 @@ class GetTenantDashboardMetricsUseCase
         $productsById = $products->keyBy('id_produk');
 
         foreach ($bookings as $booking) {
-            if ((float) $booking->total_harga > 0 && ! KomisiPlatform::query()->where('id_pemesanan', $booking->id_pemesanan)->exists()) {
+            if ((float) $booking->total_harga > 0 && !KomisiPlatform::query()->where('id_pemesanan', $booking->id_pemesanan)->exists()) {
                 KomisiPlatform::create([
                     'id_pemesanan' => $booking->id_pemesanan,
                     'persentase_komisi_platform' => 10.00,
@@ -185,8 +185,8 @@ class GetTenantDashboardMetricsUseCase
         $productTerm = Str::lower(trim($productSearch));
 
         if ($productTerm !== '') {
-            $productRows = $productRows->filter(fn (array $row) => Str::contains(
-                Str::lower($row['nama'].' '.$row['kategori'].' '.$row['status']),
+            $productRows = $productRows->filter(fn(array $row) => Str::contains(
+                Str::lower($row['nama'] . ' ' . $row['kategori'] . ' ' . $row['status']),
                 $productTerm
             ))->values();
         }
@@ -194,7 +194,7 @@ class GetTenantDashboardMetricsUseCase
         $bookingTerm = Str::lower(trim($bookingSearch));
 
         if ($bookingTerm !== '') {
-            $bookingRows = $bookingRows->filter(fn (array $row) => Str::contains(
+            $bookingRows = $bookingRows->filter(fn(array $row) => Str::contains(
                 Str::lower(implode(' ', [
                     $row['kode'],
                     $row['produk'],
@@ -240,18 +240,18 @@ class GetTenantDashboardMetricsUseCase
     protected function commissionBilling(Tenant $tenant, Collection $commissions): array
     {
         $unpaidCommissions = $commissions->filter(
-            fn (KomisiPlatform $item): bool => Str::lower((string) ($item->status_komisi ?? 'menunggu')) !== 'lunas'
+            fn(KomisiPlatform $item): bool => Str::lower((string) ($item->status_komisi ?? 'menunggu')) !== 'lunas'
         );
 
         $paidHistory = $commissions->filter(
-            fn (KomisiPlatform $item): bool => Str::lower((string) ($item->status_komisi ?? '')) === 'lunas'
-        )->map(fn (KomisiPlatform $item): array => [
-            'kode' => $item->kode_komisi_formatted,
-            'tanggal_bayar' => $this->formatDate($item->paid_at ?? $item->updated_at),
-            'jumlah' => (float) $item->total_komisi,
-            'metode' => $item->metode_pembayaran ?: 'QRIS Otomatis',
-            'referensi' => $item->referensi_pembayaran ?: '-',
-        ])->values()->all();
+            fn(KomisiPlatform $item): bool => Str::lower((string) ($item->status_komisi ?? '')) === 'lunas'
+        )->map(fn(KomisiPlatform $item): array => [
+                'kode' => $item->kode_komisi_formatted,
+                'tanggal_bayar' => $this->formatDate($item->paid_at ?? $item->updated_at),
+                'jumlah' => (float) $item->total_komisi,
+                'metode' => $item->metode_pembayaran ?: 'Transfer Bank',
+                'referensi' => $item->referensi_pembayaran ?: '-',
+            ])->values()->all();
 
         $amount = (float) $unpaidCommissions->sum('total_komisi');
 
@@ -274,19 +274,19 @@ class GetTenantDashboardMetricsUseCase
 
         $periode = $firstDate->isSameMonth($lastDate)
             ? $firstDate->translatedFormat('F Y')
-            : $firstDate->translatedFormat('F Y').' - '.$lastDate->translatedFormat('F Y');
+            : $firstDate->translatedFormat('F Y') . ' - ' . $lastDate->translatedFormat('F Y');
 
         $dueDate = $lastDate->copy()->addMonthNoOverflow()->day(10);
         $dueDate->locale('id');
-        $reference = 'KOM-'.$tenant->id_tenant.'-'.$lastDate->format('Ym');
+        $reference = 'KOM-' . $tenant->id_tenant . '-' . $lastDate->format('Ym');
 
         $payload = implode('|', [
             '000201010212',
             'MERCHANT:PT. MIRRORCAM',
-            'TENANT:'.$tenant->nama_toko,
-            'AMOUNT:'.number_format($amount, 0, '', ''),
-            'PERIOD:'.$periode,
-            'REF:'.$reference,
+            'TENANT:' . $tenant->nama_toko,
+            'AMOUNT:' . number_format($amount, 0, '', ''),
+            'PERIOD:' . $periode,
+            'REF:' . $reference,
         ]);
 
         return [
@@ -306,7 +306,7 @@ class GetTenantDashboardMetricsUseCase
             $renderer = new ImageRenderer(new RendererStyle(260, 2), new SvgImageBackEnd);
             $svg = (new Writer($renderer))->writeString($payload);
 
-            return 'data:image/svg+xml;base64,'.base64_encode($svg);
+            return 'data:image/svg+xml;base64,' . base64_encode($svg);
         } catch (\Throwable) {
             return null;
         }
@@ -400,7 +400,7 @@ class GetTenantDashboardMetricsUseCase
             $start = $lastBucketStart->copy()->subMonths($index * 2);
             $end = $start->copy()->addMonth()->endOfMonth();
 
-            $labels[] = $this->monthLabel($start).'-'.$this->monthLabel($end);
+            $labels[] = $this->monthLabel($start) . '-' . $this->monthLabel($end);
             $values[] = $this->revenueBetween($bookings, $netByBooking, $start, $end);
         }
 
@@ -417,32 +417,42 @@ class GetTenantDashboardMetricsUseCase
             $date = $booking->waktu_ambil_booking ?? $booking->created_at;
 
             return $date !== null && $date->betweenIncluded($start, $end);
-        })->sum(fn (DetailPemesananTenant $booking) => (float) ($netByBooking[$booking->id_pemesanan] ?? 0));
+        })->sum(fn(DetailPemesananTenant $booking) => (float) ($netByBooking[$booking->id_pemesanan] ?? 0));
     }
 
     protected function monthLabel(Carbon $date): string
     {
         return [
-            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun',
-            7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+            1 => 'Jan',
+            2 => 'Feb',
+            3 => 'Mar',
+            4 => 'Apr',
+            5 => 'Mei',
+            6 => 'Jun',
+            7 => 'Jul',
+            8 => 'Agu',
+            9 => 'Sep',
+            10 => 'Okt',
+            11 => 'Nov',
+            12 => 'Des',
         ][$date->month] ?? $date->format('M');
     }
 
     protected function formatDate(mixed $date): string
     {
-        if (! $date) {
+        if (!$date) {
             return '-';
         }
 
         $parsed = date_create((string) $date);
 
-        if (! $parsed) {
+        if (!$parsed) {
             return '-';
         }
 
         $carbon = Carbon::instance($parsed);
 
-        return $carbon->format('d').' '.$this->monthLabel($carbon).' '.$carbon->format('Y');
+        return $carbon->format('d') . ' ' . $this->monthLabel($carbon) . ' ' . $carbon->format('Y');
     }
 
     protected function initials(string $name): string
@@ -450,7 +460,7 @@ class GetTenantDashboardMetricsUseCase
         $words = preg_split('/\s+/', trim($name)) ?: [];
 
         if (count($words) >= 2) {
-            return Str::upper(Str::substr($words[0], 0, 1).Str::substr($words[1], 0, 1));
+            return Str::upper(Str::substr($words[0], 0, 1) . Str::substr($words[1], 0, 1));
         }
 
         return Str::upper(Str::substr($name, 0, 2));
