@@ -1,7 +1,7 @@
                     <section class="rounded-xl border border-neutral-200 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] md:p-7">
                         <div class="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
                             <div>
-                                <h1 class="text-[25px] font-bold leading-tight tracking-tight text-black md:text-[28px]">{{ $hasTenant ? 'Halo, Pemilik '.$tenant['nama_toko'] : 'Halo, Pemilik Toko' }}</h1>
+                                <h1 class="text-2xl font-bold leading-tight tracking-tight text-black md:text-3xl">{{ $hasTenant ? 'Halo, Pemilik '.$tenant['nama_toko'] : 'Halo, Pemilik Toko' }}</h1>
                                 <p class="mt-3 max-w-2xl text-xs leading-relaxed text-neutral-500 md:text-sm">
                                     @if ($hasTenant)
                                         Ringkasan operasional harian, katalog inventaris gear, serta pemantauan komisi platform Anda.
@@ -33,7 +33,7 @@
                         <div class="rounded-lg border border-neutral-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] md:p-6">
                             <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">TOTAL PRODUK</p>
                             <div class="mt-6 flex items-baseline gap-2">
-                                <span class="text-[42px] font-normal leading-none tracking-tight text-black">{{ number_format($stats['total_produk'], 0, ',', '.') }}</span>
+                                <span class="text-4xl font-normal leading-none tracking-tight text-black lg:text-5xl">{{ number_format($stats['total_produk'], 0, ',', '.') }}</span>
                                 <span class="text-sm text-neutral-500">Unit</span>
                             </div>
                         </div>
@@ -41,7 +41,7 @@
                         <div class="rounded-lg border border-neutral-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] md:p-6">
                             <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">PENYEWAAN BERJALAN</p>
                             <div class="mt-6 flex items-baseline gap-2">
-                                <span class="text-[42px] font-normal leading-none tracking-tight text-black">{{ str_pad((string) $stats['penyewaan_berjalan'], 2, '0', STR_PAD_LEFT) }}</span>
+                                <span class="text-4xl font-normal leading-none tracking-tight text-black lg:text-5xl">{{ str_pad((string) $stats['penyewaan_berjalan'], 2, '0', STR_PAD_LEFT) }}</span>
                                 <span class="text-sm text-neutral-500">Booking</span>
                             </div>
                         </div>
@@ -49,7 +49,7 @@
                         <div class="rounded-lg border border-neutral-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] md:p-6">
                             <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">PENDAPATAN TENANT</p>
                             <div class="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                                <span class="text-[29px] font-normal leading-none tracking-tight text-black md:text-[32px]">{{ $this->rupiah($stats['pendapatan_tenant']) }}</span>
+                                <span class="text-2xl font-normal leading-none tracking-tight text-black md:text-3xl">{{ $this->rupiah($stats['pendapatan_tenant']) }}</span>
                                 <span class="text-xs font-medium {{ $growth >= 0 ? 'text-[#16a34a]' : 'text-[#dc2626]' }}">{{ $growthLabel }}</span>
                             </div>
                         </div>

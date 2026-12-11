@@ -5,7 +5,7 @@
 
 <section class="space-y-5">
     <div class="rounded-xl border border-neutral-200 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] md:p-7">
-        <h1 class="text-[25px] font-bold leading-tight tracking-tight text-black md:text-[28px]">Pembayaran Komisi</h1>
+        <h1 class="text-2xl font-bold leading-tight tracking-tight text-black md:text-3xl">Pembayaran Komisi</h1>
         <p class="mt-2 text-xs leading-relaxed text-neutral-500 md:text-sm">Kelola tanggungan komisi {{ $tenant['nama_toko'] }} kepada PT. MirrorCam.</p>
     </div>
 
@@ -16,9 +16,9 @@
             <div>
                 <p class="text-[10px] font-semibold uppercase tracking-[0.1em] text-neutral-500">JUMLAH TANGGUNGAN</p>
                 @if ($billing['has_bill'])
-                    <p class="mt-2 text-[30px] font-bold leading-tight tracking-tight text-black md:text-[36px]">{{ $this->rupiah($billing['amount']) }}</p>
+                    <p class="mt-2 text-3xl font-bold leading-tight tracking-tight text-black md:text-4xl">{{ $this->rupiah($billing['amount']) }}</p>
                 @else
-                    <p class="mt-2 text-[30px] font-bold leading-tight tracking-tight text-neutral-700 md:text-[36px]">Belum tersedia</p>
+                    <p class="mt-2 text-3xl font-bold leading-tight tracking-tight text-neutral-700 md:text-4xl">Belum tersedia</p>
                 @endif
             </div>
 

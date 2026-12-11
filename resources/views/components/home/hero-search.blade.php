@@ -9,7 +9,7 @@
     <div class="bg-[#ffffff] border border-[#e5e5e5] rounded-[4px] p-6 sm:p-10 lg:p-12 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 shadow-xs">
         <!-- Left Content -->
         <div class="order-2 max-w-xl z-10 space-y-4 text-center md:order-1 md:text-left">
-            <h1 class="text-[28px] sm:text-4xl lg:text-[42px] font-extrabold text-[#000000] tracking-tight leading-tight">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#000000] tracking-tight leading-tight">
                 Yuk, abadikan momen<br>
                 dengan <span class="underline decoration-2 underline-offset-4">MirrorCam</span>
             </h1>

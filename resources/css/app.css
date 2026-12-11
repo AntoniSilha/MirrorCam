@@ -11,6 +11,43 @@
 @theme {
     --font-sans: 'Montserrat', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
+    /*
+     * Fluid typography scale.
+     *
+     * Ukuran heading mengikuti lebar viewport: kecil di ponsel, penuh di desktop.
+     * Dengan cara ini semua halaman ikut menyesuaikan tanpa perlu menulis
+     * varian `text-sm`/`sm:text-*` satu per satu pada tiap elemen.
+     */
+    --text-lg: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+    --text-lg--line-height: 1.55;
+
+    --text-xl: clamp(1.1rem, 1.02rem + 0.34vw, 1.25rem);
+    --text-xl--line-height: 1.4;
+
+    --text-2xl: clamp(1.2rem, 1.06rem + 0.6vw, 1.5rem);
+    --text-2xl--line-height: 1.33;
+
+    --text-3xl: clamp(1.45rem, 1.26rem + 0.8vw, 1.875rem);
+    --text-3xl--line-height: 1.2;
+
+    --text-4xl: clamp(1.7rem, 1.43rem + 1.15vw, 2.25rem);
+    --text-4xl--line-height: 1.12;
+
+    --text-5xl: clamp(2rem, 1.6rem + 1.6vw, 3rem);
+    --text-5xl--line-height: 1.05;
+
+    --text-6xl: clamp(2.25rem, 1.7rem + 2.2vw, 3.75rem);
+    --text-6xl--line-height: 1.02;
+
+    --text-7xl: clamp(2.5rem, 1.8rem + 2.8vw, 4.5rem);
+    --text-7xl--line-height: 1;
+
+    --text-8xl: clamp(3rem, 2rem + 4vw, 6rem);
+    --text-8xl--line-height: 1;
+
+    --text-9xl: clamp(3.5rem, 2.2rem + 5.2vw, 8rem);
+    --text-9xl--line-height: 1;
+
     --color-zinc-50: #fafafa;
     --color-zinc-100: #f5f5f5;
     --color-zinc-200: #e5e5e5;

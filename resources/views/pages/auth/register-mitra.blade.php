@@ -151,7 +151,7 @@
         .js-err { font-size: 11px; margin-top: 4px; color: #ba1a1a; font-weight: 600; }
 
         .step-eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(0, 0, 0, .55); }
-        .step-heading { font-size: 20px; font-weight: 800; color: #000000; letter-spacing: -.01em; margin-top: 4px; }
+        .step-heading { font-size: clamp(17px, 4.8vw, 20px); font-weight: 800; color: #000000; letter-spacing: -.01em; margin-top: 4px; }
         .step-desc { font-size: 12.5px; color: rgba(0, 0, 0, .55); margin-top: 4px; }
 
         .info-box {
