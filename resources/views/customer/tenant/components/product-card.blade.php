@@ -8,7 +8,7 @@
 
 <div class="bg-[#ffffff] border border-black/10 rounded-[4px] overflow-hidden flex flex-col hover:border-[#000000] transition font-['Montserrat']">
     <!-- Thumbnail Gambar & Badge Status -->
-    <div class="relative aspect-4/3 bg-[#f9f9f9] overflow-hidden">
+    <div class="relative aspect-square sm:aspect-4/3 bg-[#f9f9f9] overflow-hidden">
         <img src="{{ $produk->primary_image }}"
              alt="{{ $produk->nama_produk }}"
              class="w-full h-full object-cover hover:scale-105 transition duration-300">
@@ -31,7 +31,7 @@
     </div>
 
     <!-- Detail Informasi Produk -->
-    <div class="p-4 flex-1 flex flex-col justify-between">
+    <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between">
         <div>
             <!-- Link ke Halaman Profil & Katalog Tenant -->
             <a href="{{ route('tenant.katalog', $tenantId) }}"
@@ -41,12 +41,12 @@
             </a>
 
             <!-- Nama Alat -->
-            <h3 class="text-sm font-bold text-[#000000] line-clamp-1" title="{{ $produk->nama_produk }}">
+            <h3 class="text-sm font-bold text-[#000000] line-clamp-2 sm:line-clamp-1" title="{{ $produk->nama_produk }}">
                 {{ $produk->nama_produk }}
             </h3>
 
             <!-- Rating & Frekuensi Sewa -->
-            <div class="flex items-center gap-1 text-[11px] text-black/60 mt-1">
+            <div class="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] text-black/60 mt-1">
                 <svg class="w-3 h-3 fill-[#000000] text-[#000000] shrink-0" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                 @if (($produk->reviews_count ?? 0) > 0)
                     <span class="font-semibold text-[#000000]">{{ $produk->formatted_rating }}</span>
@@ -70,8 +70,8 @@
             <p class="text-[10px] text-black/50 font-medium">
                 {{ $isStudio ? 'Tarif Reservasi' : 'Tarif Sewa' }}
             </p>
-            <div class="flex items-baseline gap-1 mt-0.5">
-                <span class="text-base font-bold text-[#000000]">
+            <div class="flex flex-wrap items-baseline gap-x-1 mt-0.5">
+                <span class="text-sm sm:text-base font-bold text-[#000000]">
                     Mulai Rp {{ number_format($produk->harga_mulai, 0, ',', '.') }}
                 </span>
                 <span class="text-[11px] text-black/50">
@@ -79,15 +79,15 @@
                 </span>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 mt-3.5">
+            <div class="grid grid-cols-2 gap-2 mt-3 sm:mt-3.5">
                 <a href="{{ route('produk.show', $produk->id_produk) }}"
-                   class="py-2.5 px-3 rounded-[4px] bg-[#f9f9f9] hover:bg-[#d9d9d9]/60 border border-black/10 text-[#000000] text-xs font-medium inline-flex items-center justify-center whitespace-nowrap transition">
+                   class="py-2 px-2 sm:py-2.5 sm:px-3 rounded-[4px] bg-[#f9f9f9] hover:bg-[#d9d9d9]/60 border border-black/10 text-[#000000] text-[11px] sm:text-xs font-medium inline-flex items-center justify-center whitespace-nowrap transition">
                     Detail
                 </a>
 
                 @if($isAvailable)
                     <a href="{{ route('produk.show', $produk->id_produk) }}"
-                       class="py-2.5 px-3 rounded-[4px] bg-[#000000] hover:bg-black/85 text-[#ffffff] text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition">
+                       class="py-2 px-2 sm:py-2.5 sm:px-3 rounded-[4px] bg-[#000000] hover:bg-black/85 text-[#ffffff] text-[11px] sm:text-xs font-medium inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition">
                         <!-- Ikon Keranjang dengan Tanda Plus -->
                         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="8" cy="21" r="1"/>

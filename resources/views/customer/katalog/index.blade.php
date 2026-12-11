@@ -3,7 +3,10 @@
 @section('title', 'Katalog Produk — MirrorCam')
 
 @section('content')
-<div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 font-['Montserrat']">
+<div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 font-['Montserrat']"
+     x-data="{ filterOpen: false }"
+     x-effect="document.body.classList.toggle('overflow-hidden', filterOpen)"
+     @resize.window="if (window.innerWidth >= 1024) filterOpen = false">
     <!-- Header Judul -->
     <div class="mb-6">
         <h1 class="text-2xl sm:text-3xl font-bold text-[#000000] tracking-tight">Katalog Produk</h1>
@@ -12,19 +15,31 @@
         </p>
     </div>
         <!-- Layout Utama: Sidebar Filter (Kiri) + Grid Produk (Kanan) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form method="GET" action="{{ route('katalog.index') }}" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- Sidebar Filter Pencarian -->
-           <aside class="lg:col-span-3 bg-[#ffffff] border border-black/10 rounded-[4px] p-5 space-y-6">
-                <div class="flex items-center justify-between pb-3.5 border-b border-black/10">
+            <!-- Sidebar Filter Pencarian (desktop) / Bottom sheet (mobile) -->
+           <aside x-cloak
+                  x-bind:class="filterOpen ? 'max-lg:translate-y-0' : 'max-lg:translate-y-full'"
+                  class="lg:col-span-3 bg-[#ffffff] border border-black/10 rounded-t-xl lg:rounded-[4px] shadow-xl lg:shadow-none max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-[60] max-lg:max-h-[90dvh] max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:transition-transform max-lg:duration-300 max-lg:ease-out"
+                  aria-label="Filter Pencarian">
+                <div class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-black/10 bg-[#ffffff] px-5 py-4">
                     <span class="inline-flex items-center gap-2 text-base font-bold text-[#000000]">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="7" x2="17" y1="12" y2="12"/><line x1="10" x2="14" y1="18" y2="18"/></svg>
                         Filter Pencarian
                     </span>
-                    <a href="{{ route('katalog.index') }}" class="text-xs font-medium text-black/50 hover:text-[#000000] underline">
-                        Reset Filter
-                    </a>
+                    <div class="flex items-center gap-3">
+                        <a href="{{ route('katalog.index') }}" class="hidden lg:inline text-xs font-medium text-black/50 hover:text-[#000000] underline">
+                            Reset Filter
+                        </a>
+                        <button type="button" @click="filterOpen = false"
+                                class="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-black/60 hover:bg-black/5"
+                                aria-label="Tutup filter">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                        </button>
+                    </div>
                 </div>
+
+                <div class="space-y-6 px-5 py-5">
 
                 <!-- 1. Lokasi & Hub Tenant -->
                <div x-data="{ open: true }" class="border-b border-black/10 pb-5">
@@ -151,20 +166,48 @@
                         @endforelse
                     </div>
                 </div>
+                </div>
+
+                <!-- Aksi filter (khusus mobile) -->
+                <div class="sticky bottom-0 z-10 border-t border-black/10 bg-[#ffffff] px-5 py-3.5 lg:hidden">
+                    <div class="flex items-center gap-3">
+                        <a href="{{ route('katalog.index') }}"
+                           class="flex-1 rounded-[4px] border border-[#000000] px-4 py-2.5 text-center text-sm font-semibold text-[#000000]">
+                            Atur Ulang
+                        </a>
+                        <button type="submit"
+                                class="flex-1 rounded-[4px] bg-[#000000] px-4 py-2.5 text-sm font-semibold text-[#ffffff]">
+                            Terapkan
+                        </button>
+                    </div>
+                </div>
             </aside>
 
             <!-- Grid Produk (Kanan) -->
             <div class="lg:col-span-9">
+                <!-- Toolbar mobile -->
+                <div class="mb-4 flex items-center justify-between gap-3 lg:hidden">
+                    <button type="button" @click="filterOpen = true"
+                            class="inline-flex items-center gap-2 rounded-[4px] border border-black/15 bg-[#ffffff] px-4 py-2.5 text-sm font-bold text-[#000000] shadow-xs">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="7" x2="17" y1="12" y2="12"/><line x1="10" x2="14" y1="18" y2="18"/></svg>
+                        Filter
+                        @if (request()->hasAny(['lokasi', 'harga_preset', 'rating', 'kategori', 'q']))
+                            <span class="h-1.5 w-1.5 rounded-full bg-[#000000]" aria-hidden="true"></span>
+                        @endif
+                    </button>
+                    <span class="text-xs font-medium text-black/50">{{ $produks->total() }} peralatan</span>
+                </div>
+
                 @if($produks->isEmpty())
                     <div class="bg-[#ffffff] border border-black/10 rounded-[4px] p-12 text-center">
                         <p class="text-sm font-bold text-[#000000]">Tidak ada peralatan yang sesuai filter</p>
-                        <p class="text-xs text-black/50 mt-1">Coba ubah kata kunci pencarian atau reset filter di sebelah kiri.</p>
+                        <p class="text-xs text-black/50 mt-1">Coba ubah kata kunci pencarian atau reset filter.</p>
                         <a href="{{ route('katalog.index') }}" class="inline-block mt-4 px-4 py-2 rounded-[4px] bg-[#000000] text-[#ffffff] text-xs font-semibold">
                             Reset Semua Filter
                         </a>
                     </div>
                 @else
-                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                    <div class="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">
                         @foreach($produks as $produk)
                             @include('customer.tenant.components.product-card', [
                                 'produk' => $produk,
@@ -211,7 +254,10 @@
                     </div>
                 @endif
             </div>
-        </div>
+
+        <!-- Overlay filter mobile -->
+        <div x-show="filterOpen" style="display: none" @click="filterOpen = false"
+             class="fixed inset-0 z-[55] bg-black/40 lg:hidden" aria-hidden="true"></div>
     </form>
 </div>
 

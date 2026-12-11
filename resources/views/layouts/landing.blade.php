@@ -40,6 +40,10 @@
             border-radius: 4px;
         }
 
+        [x-cloak] {
+            display: none !important;
+        }
+
         /* MirrorCam High-Contrast Micro-Interactions & Hover Rules */
         .group:hover .category-icon-box {
             background-color: #000000 !important;
