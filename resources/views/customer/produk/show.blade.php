@@ -180,9 +180,47 @@
                 </span>
             </div>
 
-            <p class="text-sm text-black/75 leading-relaxed mt-4">
-                {{ $produk->deskripsi_lengkap ?? 'Peralatan produksi profesional terverifikasi inspeksi QC digital MirrorCam, siap digunakan untuk kebutuhan produksi komersial maupun sinematografi.' }}
-            </p>
+            @php
+                $descriptionText = trim((string) ($produk->deskripsi_lengkap ?? 'Peralatan produksi profesional terverifikasi inspeksi QC digital MirrorCam, siap digunakan untuk kebutuhan produksi komersial maupun sinematografi.'));
+                $descriptionWords = preg_split('/\s+/u', $descriptionText, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                $descriptionIsLong = count($descriptionWords) > 25;
+                $descriptionPreview = $descriptionIsLong
+                    ? implode(' ', array_slice($descriptionWords, 0, 25))
+                    : $descriptionText;
+                $descriptionRest = $descriptionIsLong
+                    ? implode(' ', array_slice($descriptionWords, 25))
+                    : '';
+            @endphp
+
+            <div class="mt-4" x-data="{ descOpen: false }">
+                <div class="relative">
+                    <p id="product-description" class="break-words text-sm leading-relaxed text-black/75">
+                        {{ $descriptionPreview }}@if ($descriptionIsLong)<span x-show="!descOpen">&hellip;</span><span x-show="descOpen" style="display: none"> {{ $descriptionRest }}</span>@endif
+                    </p>
+
+                    @if ($descriptionIsLong)
+                        <div x-show="!descOpen"
+                             class="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white via-white/80 to-transparent"
+                             aria-hidden="true"></div>
+                    @endif
+                </div>
+
+                @if ($descriptionIsLong)
+                    <button type="button"
+                            @click="descOpen = !descOpen"
+                            :aria-expanded="descOpen.toString()"
+                            aria-controls="product-description"
+                            class="mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold text-[#000000] underline-offset-2 hover:underline">
+                        <span x-text="descOpen ? 'Sembunyikan' : 'Selengkapnya'">Selengkapnya</span>
+                        <svg class="h-3.5 w-3.5 transition-transform duration-200"
+                             :class="descOpen ? 'rotate-180' : ''"
+                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                             aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+                        </svg>
+                    </button>
+                @endif
+            </div>
 
             @php
                 $isUnitAvailable = method_exists($produk, 'isAvailable') ? $produk->isAvailable() : true;
