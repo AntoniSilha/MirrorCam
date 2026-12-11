@@ -36,7 +36,7 @@
 
 <div class="mb-4 flex flex-col justify-between gap-5 rounded-xl border border-neutral-200/90 bg-white p-4 shadow-2xs transition duration-150 hover:border-neutral-300 sm:p-5 md:p-6 lg:flex-row lg:items-center">
     <!-- Left + Center Content -->
-    <div class="flex min-w-0 flex-1 flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
+    <div class="flex min-w-0 flex-1 flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-5">
         <!-- Gear Photo / Cinema Rig Thumbnail -->
         <div class="relative flex h-40 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-neutral-800 bg-neutral-900 sm:h-32 sm:w-44 md:w-48">
             @if ($gearImage)
@@ -54,13 +54,13 @@
         </div>
 
         <!-- Order Information -->
-        <div class="flex-1 min-w-0">
+        <div class="w-full min-w-0 flex-1">
             <!-- Tenant Location -->
-            <div class="flex items-center gap-1.5 text-xs text-neutral-500 font-medium mb-1">
-                <svg class="w-3.5 h-3.5 text-neutral-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="flex min-w-0 items-start gap-1.5 text-xs text-neutral-500 font-medium mb-1.5">
+                <svg class="mt-px w-3.5 h-3.5 text-neutral-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
-                <span class="truncate">{{ $tenantDisplay }}</span>
+                <span class="min-w-0 break-words line-clamp-2 sm:line-clamp-1">{{ $tenantDisplay }}</span>
             </div>
 
             <!-- Product Title -->
@@ -80,7 +80,7 @@
             <!-- Rental Dates -->
             <div class="flex flex-wrap items-center gap-2 text-xs text-neutral-600 mt-2">
                 <!-- Start Date -->
-                <div class="flex items-center gap-1">
+                <div class="flex min-w-0 items-center gap-1">
                     <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke-width="2"></rect>
                         <line x1="16" y1="2" x2="16" y2="6" stroke-width="2"></line>
@@ -93,15 +93,15 @@
                 <span class="text-neutral-400">→</span>
 
                 <!-- Return Date with #B45309 Warning Color -->
-                <div class="flex items-center gap-1">
+                <div class="flex min-w-0 items-center gap-1">
                     <svg class="w-3.5 h-3.5 text-[#B45309]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke-width="2"></rect>
                         <line x1="16" y1="2" x2="16" y2="6" stroke-width="2"></line>
                         <line x1="8" y1="2" x2="8" y2="6" stroke-width="2"></line>
                         <line x1="3" y1="10" x2="21" y2="10" stroke-width="2"></line>
                     </svg>
-                    <span>Kembali:</span>
-                    <span style="color: #B45309;" class="font-bold">
+                    <span class="min-w-0 break-words">Kembali:</span>
+                    <span style="color: #B45309;" class="min-w-0 font-bold">
                         {{ $returnDeadline }}
                     </span>
                 </div>
