@@ -39,11 +39,6 @@ class GoogleRegistrationController extends Controller
             /** @var SocialiteUser $googleUser */
             $googleUser = $driver->stateless()->user();
 
-            $accountGoogle = AccountGoogle::firstOrCreate(
-                ['id_user_google' => $googleUser->id],
-                ['email' => $googleUser->email]
-            );
-
             $user = User::where('id_user_google', $googleUser->id)->first();
 
             if ($user) {
