@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\SuperAdmin\Dashboard;
+use App\Livewire\SuperAdmin\KomisiPlatform as KomisiPlatformPage;
 use App\Livewire\SuperAdmin\TenantManagement;
 use App\Models\AccountGoogle;
 use App\Models\AuditLog;
@@ -180,12 +181,14 @@ test('superadmin can resolve customer complaint and record audit log', function 
         'status_kasus' => 'aktif',
     ]);
 
-    $response = $this->actingAs($superadmin)->post("/superadmin/pengaduan/{$complaint->id_pengaduan}/resolve", [
-        'justifikasi' => 'Tenant bersedia mengganti unit lensa baru dalam 2 jam.',
-        'keputusan' => 'Ganti Unit',
-    ]);
+    Livewire::actingAs($superadmin)
+        ->test(Dashboard::class)
+        ->call('openResolve', $complaint->id_pengaduan, $complaint->nomor_tiket)
+        ->set('justifikasi', 'Tenant bersedia mengganti unit lensa baru dalam 2 jam.')
+        ->set('keputusan', 'Ganti Unit')
+        ->call('resolveComplaint')
+        ->assertHasNoErrors();
 
-    $response->assertRedirect();
     $complaint->refresh();
 
     expect($complaint->status_kasus)->toBe('Selesai');
@@ -209,9 +212,11 @@ test('superadmin can approve pending tenant and record audit log', function () {
     $superadmin = helperCreateSuperAdminUser('superadmin');
     $tenant = helperCreateDummyTenant('Bali Prime Camera', 'noverified');
 
-    $response = $this->actingAs($superadmin)->post("/superadmin/tenant/{$tenant->id_tenant}/approve");
+    Livewire::actingAs($superadmin)
+        ->test(TenantManagement::class)
+        ->call('approve', $tenant->id_tenant)
+        ->assertHasNoErrors();
 
-    $response->assertRedirect();
     $tenant->refresh();
 
     expect(strtolower($tenant->status_mitra))->toBe('verified');
@@ -229,11 +234,13 @@ test('superadmin can suspend tenant with reason and record audit log', function 
     $superadmin = helperCreateSuperAdminUser('superadmin');
     $tenant = helperCreateDummyTenant('Surabaya Optics Rental', 'verified');
 
-    $response = $this->actingAs($superadmin)->post("/superadmin/tenant/{$tenant->id_tenant}/suspend", [
-        'alasan' => 'Banyak laporan pelanggan mengenai alat tidak terawat.',
-    ]);
+    Livewire::actingAs($superadmin)
+        ->test(TenantManagement::class)
+        ->call('openSuspend', $tenant->id_tenant, $tenant->nama_toko)
+        ->set('suspendReason', 'Banyak laporan pelanggan mengenai alat tidak terawat.')
+        ->call('suspend')
+        ->assertHasNoErrors();
 
-    $response->assertRedirect();
     $tenant->refresh();
 
     expect(strtolower($tenant->status_mitra))->toBe('noverified');
@@ -250,22 +257,23 @@ test('superadmin can suspend tenant with reason and record audit log', function 
 test('superadmin can manually onboard a tenant and record audit log', function () {
     $superadmin = helperCreateSuperAdminUser('superadmin');
 
-    $payload = [
-        'nama_toko' => 'Jogja Film Gear',
-        'nama_penanggungjawab' => 'Arya Sena',
-        'whatsapp_resmi' => '081399887766',
-        'email_resmi' => 'arya@jogjafilm.id',
-        'kota' => 'Sleman, DI Yogyakarta',
-        'alamat_toko' => 'Jl. Kaliurang KM 9, Sleman',
-        'status_mitra' => 'verified',
-        'nama_bank' => 'BCA',
-        'nomor_rekening' => '8899001122',
-        'nama_pemilik_rekening' => 'Arya Sena',
-    ];
-
-    $response = $this->actingAs($superadmin)->post('/superadmin/tenant', $payload);
-
-    $response->assertRedirect();
+    Livewire::actingAs($superadmin)
+        ->test(TenantManagement::class)
+        ->call('openCreate')
+        ->set([
+            'nama_toko' => 'Jogja Film Gear',
+            'nama_penanggungjawab' => 'Arya Sena',
+            'whatsapp_resmi' => '081399887766',
+            'email_resmi' => 'arya@jogjafilm.id',
+            'kota' => 'Sleman, DI Yogyakarta',
+            'alamat_toko' => 'Jl. Kaliurang KM 9, Sleman',
+            'status_mitra' => 'verified',
+            'nama_bank' => 'BCA',
+            'nomor_rekening' => '8899001122',
+            'nama_pemilik_rekening' => 'Arya Sena',
+        ])
+        ->call('createTenant')
+        ->assertHasNoErrors();
 
     $tenant = Tenant::where('nama_toko', 'Jogja Film Gear')->first();
     expect($tenant)->not->toBeNull();
@@ -331,11 +339,13 @@ test('superadmin can verify commission payout settlement and record audit log', 
         'status_komisi' => 'Menunggu',
     ]);
 
-    $response = $this->actingAs($superadmin)->post("/superadmin/komisi/{$komisi->id_komisi}/verify", [
-        'catatan' => 'Dana settlement sebesar Rp 4.500.000 telah ditransfer ke BCA.',
-    ]);
+    Livewire::actingAs($superadmin)
+        ->test(KomisiPlatformPage::class)
+        ->call('openVerify', $komisi->id_komisi)
+        ->set('catatan', 'Dana settlement sebesar Rp 4.500.000 telah ditransfer ke BCA.')
+        ->call('verify')
+        ->assertHasNoErrors();
 
-    $response->assertRedirect();
     $komisi->refresh();
 
     expect($komisi->status_komisi)->toBe('Selesai');
@@ -358,66 +368,4 @@ test('superadmin can export commission report to csv', function () {
     $response->assertOk();
     $response->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
     expect($response->getContent())->toContain('ID Transaksi Komisi,Tanggal & Waktu,Nama Tenant');
-});
-
-test('superadmin can approve a tenant from the livewire tenant table', function () {
-    $superadmin = helperCreateSuperAdminUser('superadmin');
-    $tenant = helperCreateDummyTenant('Livewire Camera House', 'noverified');
-
-    Livewire::actingAs($superadmin)
-        ->test(TenantManagement::class)
-        ->call('approve', $tenant->id_tenant)
-        ->assertHasNoErrors();
-
-    expect($tenant->fresh()->status_mitra)->toBe('verified');
-});
-
-test('superadmin can resolve a complaint from the livewire dashboard modal', function () {
-    $superadmin = helperCreateSuperAdminUser('superadmin');
-    $customer = helperCreateSuperAdminUser('user');
-    $tenant = helperCreateDummyTenant('Livewire Cinema Lab');
-    $booking = helperCreateDummyBooking($customer, $tenant, 1500000, 'Sedang Disewa');
-
-    $complaint = PengaduanPelanggan::create([
-        'nomor_tiket' => 'TKT-LIVEWIRE-001',
-        'id_akun' => $customer->id_akun,
-        'id_tenant' => $tenant->id_tenant,
-        'id_pemesanan' => $booking->id_pemesanan,
-        'kategori_pelanggaran' => 'Alat Rusak / Cacat',
-        'kronologi_kejadian' => 'Unit kamera tidak menyala saat diterima.',
-        'status_kasus' => 'aktif',
-    ]);
-
-    Livewire::actingAs($superadmin)
-        ->test(Dashboard::class)
-        ->call('openResolve', $complaint->id_pengaduan, $complaint->nomor_tiket)
-        ->set('justifikasi', 'Mitra mengganti unit baru dan penyewa menyetujui mediasi.')
-        ->set('keputusan', 'Klaim Penggantian Disetujui')
-        ->call('resolveComplaint')
-        ->assertHasNoErrors();
-
-    expect($complaint->fresh()->status_kasus)->toBe('Selesai');
-});
-
-test('superadmin can verify commission settlement from the livewire commission modal', function () {
-    $superadmin = helperCreateSuperAdminUser('superadmin');
-    $customer = helperCreateSuperAdminUser('user');
-    $tenant = helperCreateDummyTenant('Livewire Bali Camera');
-    $booking = helperCreateDummyBooking($customer, $tenant, 3000000, 'Selesai');
-
-    $komisi = KomisiPlatform::create([
-        'id_pemesanan' => $booking->id_pemesanan,
-        'kode_komisi' => 'KM-LIVEWIRE-01',
-        'total_komisi' => 300000,
-        'status_komisi' => 'Menunggu',
-    ]);
-
-    Livewire::actingAs($superadmin)
-        ->test(App\Livewire\SuperAdmin\KomisiPlatform::class)
-        ->call('openVerify', $komisi->id_komisi)
-        ->set('catatan', 'Settlement 90% sudah ditransfer ke rekening tenant.')
-        ->call('verify')
-        ->assertHasNoErrors();
-
-    expect($komisi->fresh()->status_komisi)->toBe('Selesai');
 });

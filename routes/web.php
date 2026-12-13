@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\MidtransCallbackController;
-use App\Http\Controllers\SuperAdmin\DashboardController;
 use App\Http\Controllers\SuperAdmin\KomisiPlatformController;
 use App\Http\Controllers\SuperAdmin\TenantManagementController;
 use App\Livewire\SuperAdmin\Dashboard as SuperAdminDashboard;
@@ -90,19 +89,14 @@ Route::middleware(['auth', 'role.superadmin'])->prefix('superadmin')->name('supe
 
     // Halaman 1: Ringkasan & Dashboard + Pusat Aduan
     Route::get('/dashboard', SuperAdminDashboard::class)->name('dashboard');
-    Route::post('/pengaduan/{id}/resolve', [DashboardController::class, 'resolveComplaint'])->name('pengaduan.resolve');
 
     // Halaman 2: Manajemen Tenant Mitra
     Route::get('/tenant/export', [TenantManagementController::class, 'export'])->name('tenant.export');
     Route::get('/tenant', SuperAdminTenantManagement::class)->name('tenant.index');
-    Route::post('/tenant', [TenantManagementController::class, 'store'])->name('tenant.store');
-    Route::post('/tenant/{id}/approve', [TenantManagementController::class, 'approve'])->name('tenant.approve');
-    Route::post('/tenant/{id}/suspend', [TenantManagementController::class, 'suspend'])->name('tenant.suspend');
 
     // Halaman 3: Rekapitulasi Komisi Platform
     Route::get('/komisi/export', [KomisiPlatformController::class, 'export'])->name('komisi.export');
     Route::get('/komisi', SuperAdminKomisiPlatform::class)->name('komisi.index');
-    Route::post('/komisi/{id}/verify', [KomisiPlatformController::class, 'verify'])->name('komisi.verify');
 });
 
 // Route Fitur Registrasi Mitra
