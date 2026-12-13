@@ -6,7 +6,6 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -23,6 +22,11 @@ class User extends Authenticatable
 
     public function initials(): string
     {
+        // Akun mitra memakai inisial nama toko, akun user memakai inisial nama pemilik.
+        if ($this->role === 'mitra' && $this->tenant) {
+            return $this->tenant->initials;
+        }
+
         $name = $this->nama_lengkap_ktp ?? $this->name ?? 'User';
         $words = array_values(array_filter(explode(' ', trim($name))));
 
@@ -77,28 +81,27 @@ class User extends Authenticatable
         return $this->initials();
     }
 
-    public function getAvatarUrlAttribute(): string
-{
-    $defaultAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80';
-
-    // Jika role mitra, prioritaskan foto/logo toko dari relasi tenant (dashboard mitra)
-    if ($this->role === 'mitra') {
-        $logoToko = $this->tenant?->logo_toko ?? $this->tenant?->url_logo ?? null;
-        if (!empty($logoToko)) {
-            return str_starts_with($logoToko, 'http')
-                ? $logoToko
-                : asset('storage/' . ltrim($logoToko, '/'));
+    public function getAvatarUrlAttribute(): ?string
+    {
+        // Jika role mitra, prioritaskan foto/logo toko dari relasi tenant (dashboard mitra)
+        if ($this->role === 'mitra') {
+            $logoToko = $this->tenant?->url_logo ?? null;
+            if (! empty($logoToko)) {
+                return str_starts_with($logoToko, 'http')
+                    ? $logoToko
+                    : asset('storage/'.ltrim($logoToko, '/'));
+            }
         }
-    }
 
-    // Jika role user (atau mitra yang belum upload logo toko), cek foto profil user
-    $avatar = $this->avatar ?? $this->foto_profil ?? null;
-    if (!empty($avatar)) {
-        return str_starts_with($avatar, 'http')
-            ? $avatar
-            : asset('storage/' . ltrim($avatar, '/'));
-    }
+        // Jika role user (atau mitra yang belum upload logo toko), cek foto profil user
+        $avatar = $this->avatar ?? $this->foto_profil ?? null;
+        if (! empty($avatar)) {
+            return str_starts_with($avatar, 'http')
+                ? $avatar
+                : asset('storage/'.ltrim($avatar, '/'));
+        }
 
-    return $defaultAvatar;
-}
+        // Belum ada foto/logo: biarkan null agar tampilan memakai inisial
+        return null;
+    }
 }

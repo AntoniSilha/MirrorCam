@@ -71,7 +71,7 @@
                     @if (auth()->check() && auth()->user()->avatar_url)
                         <img src="{{ auth()->user()->avatar_url }}" alt="SuperAdmin" class="w-full h-full object-cover">
                     @else
-                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" alt="SuperAdmin" class="w-full h-full object-cover">
+                        <span class="uppercase">{{ auth()->user()->initials }}</span>
                     @endif
                 </div>
                 <div class="flex flex-col min-w-0">

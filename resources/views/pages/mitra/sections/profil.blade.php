@@ -1,4 +1,13 @@
 <section class="space-y-5 pb-10">
+    @php
+        $storeName = trim($namaToko ?: 'MC');
+        $storeWords = preg_split('/\s+/', $storeName) ?: [];
+        $namaTokoInitials = count($storeWords) >= 2
+            ? mb_substr($storeWords[0], 0, 1).mb_substr($storeWords[1], 0, 1)
+            : mb_substr($storeName, 0, 2);
+        $namaTokoInitials = strtoupper($namaTokoInitials);
+    @endphp
+
     {{-- HEADER CARD TOKO & STATUS BUKA/TUTUP --}}
     <div class="rounded-xl border border-neutral-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] sm:p-6">
         <div class="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
@@ -12,7 +21,7 @@
                             <img src="{{ $currentLogoUrl }}" alt="{{ $namaToko }}" class="h-full w-full object-cover">
                         @else
                             <div class="flex h-full w-full items-center justify-center bg-neutral-900 text-lg font-bold uppercase text-white">
-                                {{ \Illuminate\Support\Str::substr($namaToko ?: 'MC', 0, 2) }}
+                                {{ $namaTokoInitials }}
                             </div>
                         @endif
                     </div>

@@ -85,11 +85,17 @@
                                 : null);
                     @endphp
 
-                    <img
-                        src="{{ $sidebarLogo ?: auth()->user()?->avatar_url }}"
-                        alt="{{ $tenant['nama_toko'] }}"
-                        class="h-10 w-10 shrink-0 rounded-full border border-neutral-200 object-cover"
-                    >
+                    @if ($sidebarLogo)
+                        <img
+                            src="{{ $sidebarLogo }}"
+                            alt="{{ $tenant['nama_toko'] }}"
+                            class="h-10 w-10 shrink-0 rounded-full border border-neutral-200 object-cover"
+                        >
+                    @else
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-neutral-200 bg-neutral-900 text-xs font-bold uppercase text-white">
+                            {{ $tenant['inisial'] ?? auth()->user()?->initials ?? 'MC' }}
+                        </div>
+                    @endif
 
                     <div class="min-w-0">
                         <div class="truncate text-xs font-bold leading-tight text-black">{{ $tenant['nama_toko'] }}</div>
