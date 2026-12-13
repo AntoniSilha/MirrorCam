@@ -254,40 +254,6 @@ test('superadmin can suspend tenant with reason and record audit log', function 
     expect($auditLog->details['alasan'])->toBe('Banyak laporan pelanggan mengenai alat tidak terawat.');
 });
 
-test('superadmin can manually onboard a tenant and record audit log', function () {
-    $superadmin = helperCreateSuperAdminUser('superadmin');
-
-    Livewire::actingAs($superadmin)
-        ->test(TenantManagement::class)
-        ->call('openCreate')
-        ->set([
-            'nama_toko' => 'Jogja Film Gear',
-            'nama_penanggungjawab' => 'Arya Sena',
-            'whatsapp_resmi' => '081399887766',
-            'email_resmi' => 'arya@jogjafilm.id',
-            'kota' => 'Sleman, DI Yogyakarta',
-            'alamat_toko' => 'Jl. Kaliurang KM 9, Sleman',
-            'status_mitra' => 'verified',
-            'nama_bank' => 'BCA',
-            'nomor_rekening' => '8899001122',
-            'nama_pemilik_rekening' => 'Arya Sena',
-        ])
-        ->call('createTenant')
-        ->assertHasNoErrors();
-
-    $tenant = Tenant::where('nama_toko', 'Jogja Film Gear')->first();
-    expect($tenant)->not->toBeNull();
-    expect($tenant->rekeningSettlement)->not->toBeNull();
-    expect($tenant->rekeningSettlement->nomor_rekening)->toBe('8899001122');
-
-    $auditLog = AuditLog::where('action', 'tenant_created_manual')
-        ->where('auditable_id', $tenant->id_tenant)
-        ->first();
-
-    expect($auditLog)->not->toBeNull();
-    expect($auditLog->user_id)->toBe($superadmin->id_akun);
-});
-
 test('superadmin can export tenant list to csv', function () {
     $superadmin = helperCreateSuperAdminUser('superadmin');
     helperCreateDummyTenant('Export Shop 1');

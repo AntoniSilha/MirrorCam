@@ -2,15 +2,10 @@
 
 namespace App\Services\SuperAdmin;
 
-use App\Models\AccountGoogle;
 use App\Models\AuditLog;
-use App\Models\DetailOperasionalTenant;
 use App\Models\Produk;
-use App\Models\RekeningSettlementTenant;
 use App\Models\Tenant;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class TenantApprovalService
@@ -220,88 +215,6 @@ class TenantApprovalService
         );
 
         return $tenant;
-    }
-
-    /**
-     * Onboard a manual tenant partner (SRS UC-23 / FR-ADM-01)
-     */
-    public function createManualTenant(array $data): Tenant
-    {
-        return DB::transaction(function () use ($data) {
-            // Find or create owner user
-            $email = strtolower(trim($data['email_resmi'] ?? ''));
-            $user = User::where('email', $email)->first();
-
-            if (! $user) {
-                $googleId = 'manual-owner-'.uniqid();
-                AccountGoogle::firstOrCreate([
-                    'id_user_google' => $googleId,
-                ], [
-                    'email' => $email ?: ($googleId.'@mirrorcam.test'),
-                ]);
-
-                $user = User::create([
-                    'id_user_google' => $googleId,
-                    'role' => 'mitra',
-                    'nama_lengkap_ktp' => $data['nama_penanggungjawab'] ?? 'PIC Tenant',
-                    'nik_ktp' => $data['nik'] ?? ((string) random_int(1000000000000000, 9999999999999999)),
-                    'no_whatsapp' => $data['whatsapp_resmi'] ?? '081234567890',
-                ]);
-            } else {
-                $user->update(['role' => 'mitra']);
-            }
-
-            $city = trim($data['kota'] ?? 'Jakarta');
-            $fullAddress = trim($data['alamat_toko'] ?? '');
-            if (! str_contains(strtolower($fullAddress), strtolower($city))) {
-                $fullAddress .= ', '.$city;
-            }
-
-            $rawStatus = strtolower($data['status_mitra'] ?? 'verified');
-            $statusMitra = in_array($rawStatus, ['aktif', 'verified', 'official'], true) ? 'verified' : 'noverified';
-
-            $tenant = Tenant::create([
-                'google_id_token' => $user->id_user_google,
-                'id_akun_pemilik' => $user->id_akun,
-                'nama_toko' => $data['nama_toko'],
-                'bio_deskripsi' => $data['bio_deskripsi'] ?? 'Penyedia gear bioskop dan multimedia terverifikasi.',
-                'whatsapp_resmi' => $data['whatsapp_resmi'],
-                'nama_penanggungjawab' => $data['nama_penanggungjawab'],
-                'jabatan_penanggungjawab' => $data['jabatan_penanggungjawab'] ?? 'Manager Operasional',
-                'email_resmi' => $email,
-                'alamat_toko' => $fullAddress,
-                'status_mitra' => $statusMitra,
-            ]);
-
-            DetailOperasionalTenant::create([
-                'id_tenant' => $tenant->id_tenant,
-                'jam_buka' => $data['jam_buka'] ?? '08:00:00',
-                'jam_tutup' => $data['jam_tutup'] ?? '22:00:00',
-                'hari_operasional' => $data['hari_operasional'] ?? 'Senin - Minggu',
-            ]);
-
-            if (! empty($data['nama_bank']) && ! empty($data['nomor_rekening'])) {
-                RekeningSettlementTenant::create([
-                    'id_tenant' => $tenant->id_tenant,
-                    'nama_bank' => $data['nama_bank'],
-                    'nomor_rekening' => $data['nomor_rekening'],
-                    'nama_pemilik_rekening' => $data['nama_pemilik_rekening'] ?? $data['nama_penanggungjawab'],
-                ]);
-            }
-
-            AuditLog::record(
-                action: 'tenant_created_manual',
-                description: "SuperAdmin menambahkan mitra tenant manual baru: {$tenant->nama_toko} (#TNT-{$tenant->id_tenant})",
-                auditable: $tenant,
-                details: [
-                    'id_tenant' => $tenant->id_tenant,
-                    'nama_toko' => $tenant->nama_toko,
-                    'status_mitra' => $tenant->status_mitra,
-                ]
-            );
-
-            return $tenant;
-        });
     }
 
     /**
