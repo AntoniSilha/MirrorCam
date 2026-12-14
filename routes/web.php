@@ -6,7 +6,12 @@ use App\Http\Controllers\SuperAdmin\TenantManagementController;
 use App\Livewire\SuperAdmin\Dashboard as SuperAdminDashboard;
 use App\Livewire\SuperAdmin\KomisiPlatform as SuperAdminKomisiPlatform;
 use App\Livewire\SuperAdmin\TenantManagement as SuperAdminTenantManagement;
+use App\Models\DetailPemesananTenant;
+use App\Models\KategoriProduk;
+use App\Models\Produk;
+use App\Models\Tenant;
 use App\Models\User;
+use App\Models\VerifikasiKtp;
 use App\Modules\Authentication\Controllers\GoogleRegistrationController;
 use App\Modules\TenantManagement\Controllers\MitraRegisterController;
 use App\Portals\Customer\Controllers\BookingCartController;
@@ -58,6 +63,7 @@ Route::middleware(['auth', 'role.user'])->group(function () {
     Route::post('/pembayaran/{token}/qris', [PaymentController::class, 'generate'])->name('pembayaran.qris');
     Route::get('/pembayaran/{token}/status', [PaymentController::class, 'status'])->name('pembayaran.status');
     Route::get('/pembayaran/{token}/sukses', [PaymentController::class, 'success'])->name('pembayaran.sukses');
+    Route::post('/pembayaran/{token}/simulasi-sukses', [PaymentController::class, 'simulateSuccess'])->name('pembayaran.simulasi');
     Route::get('/pesanan/{bookingId}/status', [OrderTrackingController::class, 'show'])->name('pesanan.status');
     Route::get('/pesanan/{bookingId}/nota', [OrderTrackingController::class, 'receipt'])->name('pesanan.nota');
     Route::post('/pesanan/{bookingId}/komentar', [OrderTrackingController::class, 'storeReview'])->name('pesanan.komentar');
@@ -106,6 +112,14 @@ Route::middleware(['auth'])->group(function () {
 });
 
 if (app()->environment('local')) {
+    // TEMP-VERIFY: login sebagai akun mitra untuk cek UI (dihapus setelah verifikasi)
+    Route::get('/dev-mitra-ui', function () {
+        $mitra = User::where('role', 'mitra')->firstOrFail();
+        Auth::login($mitra);
+
+        return redirect()->route('mitra.dashboard');
+    });
+
     Route::get('/dev-login', function () {
         $user = User::first();
         if ($user) {
@@ -139,16 +153,16 @@ if (app()->environment('local')) {
     })->name('dev.login.superadmin');
 
     Route::get('/dev-login-mitra', function () {
-        $user = \App\Models\User::first();
+        $user = User::first();
         if (! $user) {
             return 'Tidak ada akun user di database.';
         }
-        \Illuminate\Support\Facades\Auth::login($user);
+        Auth::login($user);
 
         // Jika user belum memiliki profil tenant, buatkan otomatis untuk testing di lokal
-        $tenant = \App\Models\Tenant::where('id_akun_pemilik', $user->id_akun)->first();
+        $tenant = Tenant::where('id_akun_pemilik', $user->id_akun)->first();
         if (! $tenant && $user->id_user_google) {
-            \App\Models\Tenant::create([
+            Tenant::create([
                 'google_id_token' => $user->id_user_google,
                 'id_akun_pemilik' => $user->id_akun,
                 'nama_toko' => 'MirrorCam Rental Store',
@@ -162,20 +176,20 @@ if (app()->environment('local')) {
             ]);
         }
 
-        return redirect()->route('mitra.dashboard')->with('status', 'Berhasil login sebagai Mitra (' . $user->name . ').');
+        return redirect()->route('mitra.dashboard')->with('status', 'Berhasil login sebagai Mitra ('.$user->name.').');
     })->name('dev.login.mitra');
 
     Route::get('/dev-create-order', function () {
-        $user = \App\Models\User::first();
+        $user = User::first();
         if (! $user) {
             return 'User belum ada.';
         }
-        $tenant = \App\Models\Tenant::where('id_akun_pemilik', $user->id_akun)->first();
+        $tenant = Tenant::where('id_akun_pemilik', $user->id_akun)->first();
         if (! $tenant) {
             return redirect()->route('dev.login.mitra');
         }
-        $kategori = \App\Models\KategoriProduk::first();
-        $produk = \App\Models\Produk::firstOrCreate(
+        $kategori = KategoriProduk::first();
+        $produk = Produk::firstOrCreate(
             ['id_tenant' => $tenant->id_tenant, 'nama_produk' => 'Sony Alpha A7 IV Body Only'],
             [
                 'id_kategori' => $kategori ? $kategori->id_kategori : 1,
@@ -184,7 +198,7 @@ if (app()->environment('local')) {
                 'total_stock_unit' => 5,
             ]
         );
-        $ktp = \App\Models\VerifikasiKtp::firstOrCreate(
+        $ktp = VerifikasiKtp::firstOrCreate(
             ['id_akun' => $user->id_akun],
             [
                 'nik_ktp' => $user->nik_ktp ?: '3510121611060002',
@@ -193,8 +207,8 @@ if (app()->environment('local')) {
                 'waktu_verifikasi' => now(),
             ]
         );
-        $booking = \App\Models\DetailPemesananTenant::create([
-            'sub_order_eksternal' => 'MC-ORD-' . rand(1000, 9999),
+        $booking = DetailPemesananTenant::create([
+            'sub_order_eksternal' => 'MC-ORD-'.rand(1000, 9999),
             'id_tenant' => $tenant->id_tenant,
             'id_produk' => $produk->id_produk,
             'id_ktp' => $ktp->id_ktp,
@@ -211,6 +225,6 @@ if (app()->environment('local')) {
             'status_sewa' => 'menunggu_serah_terima',
         ]);
 
-        return redirect()->route('mitra.dashboard')->with('status', 'Pesanan testing ' . $booking->sub_order_eksternal . ' berhasil dibuat untuk menguji alur checklist!');
+        return redirect()->route('mitra.dashboard')->with('status', 'Pesanan testing '.$booking->sub_order_eksternal.' berhasil dibuat untuk menguji alur checklist!');
     })->name('dev.create.order');
 }

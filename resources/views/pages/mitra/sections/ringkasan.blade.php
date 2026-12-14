@@ -19,12 +19,22 @@
                                     <span>Unduh Rekap Bulanan</span>
                                 </button>
 
-                                <button type="button" wire:click="openProductModal" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md bg-black px-5 py-3 text-xs font-semibold text-white transition hover:bg-neutral-800">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m6-6H6" />
-                                    </svg>
-                                    <span>Tambah Produk</span>
-                                </button>
+                                @if ($this->tenantVerified())
+                                    <button type="button" wire:click="openProductModal" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md bg-black px-5 py-3 text-xs font-semibold text-white transition hover:bg-neutral-800">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m6-6H6" />
+                                        </svg>
+                                        <span>Tambah Produk</span>
+                                    </button>
+                                @else
+                                    <button type="button" disabled aria-disabled="true" title="Menunggu verifikasi Superadmin"
+                                            class="inline-flex cursor-not-allowed items-center justify-center gap-2 whitespace-nowrap rounded-md bg-neutral-200 px-5 py-3 text-xs font-semibold text-neutral-500">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m6-6H6" />
+                                        </svg>
+                                        <span>Tambah Produk</span>
+                                    </button>
+                                @endif
                             </div>
                         </div>
                     </section>

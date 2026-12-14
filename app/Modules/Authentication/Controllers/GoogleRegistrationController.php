@@ -3,6 +3,7 @@
 namespace App\Modules\Authentication\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\AccountGoogle;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,6 +38,10 @@ class GoogleRegistrationController extends Controller
             $driver = Socialite::driver('google');
             /** @var SocialiteUser $googleUser */
             $googleUser = $driver->stateless()->user();
+
+            // Simpan/perbarui email Google agar bisa ditampilkan di dashboard
+            // mitra dan dipakai sebagai email resmi tenant.
+            $this->syncGoogleAccount((string) $googleUser->id, $googleUser->email);
 
             $user = User::where('id_user_google', $googleUser->id)->first();
 
@@ -136,6 +141,8 @@ class GoogleRegistrationController extends Controller
 
         $fotoPath = $request->file('foto_ktp')->store('ktp', 'public');
 
+        $this->syncGoogleAccount((string) session('google_id'), session('google_email'));
+
         $user = User::create([
             'id_user_google' => session('google_id'),
             'role' => 'user',
@@ -150,6 +157,22 @@ class GoogleRegistrationController extends Controller
         Auth::login($user);
 
         return redirect('/dashboard')->with('success', 'Pendaftaran berhasil!');
+    }
+
+    /**
+     * Sinkronkan email akun Google ke tabel account_google. Kolom email
+     * pada tabel users tidak ada, jadi email dibaca lewat relasi ini.
+     */
+    private function syncGoogleAccount(string $googleId, ?string $email): void
+    {
+        if ($googleId === '' || blank($email)) {
+            return;
+        }
+
+        AccountGoogle::query()->updateOrCreate(
+            ['id_user_google' => $googleId],
+            ['email' => $email],
+        );
     }
 
     /**

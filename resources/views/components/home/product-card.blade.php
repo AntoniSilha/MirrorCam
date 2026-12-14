@@ -2,7 +2,7 @@
 
 <div class="bg-[#ffffff] border border-[#e5e5e5] rounded-[4px] p-3 flex flex-col justify-between shadow-2xs transition-all duration-200 ease-out transform hover:scale-[1.03] hover:-translate-y-0.5 hover:border-[#000000] hover:shadow-sm cursor-pointer group">
     <div>
-        <!-- Image Container with Wishlist button -->
+        <!-- Product Image -->
         <div class="relative w-full aspect-[4/3] rounded-[4px] overflow-hidden bg-[#f0f0f0]">
             <img
                 src="{{ $product['image'] }}"
@@ -12,16 +12,6 @@
                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80';"
             />
 
-            <!-- Wishlist Heart Button -->
-            <button
-                type="button"
-                aria-label="Tambah ke favorit"
-                class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/80 hover:bg-white text-gray-700 hover:text-red-500 flex items-center justify-center shadow-xs transition-all duration-200 ease-out transform hover:scale-[1.08] active:scale-[0.95] cursor-pointer"
-            >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                </svg>
-            </button>
         </div>
 
         <!-- Tenant Badge & Product Name -->

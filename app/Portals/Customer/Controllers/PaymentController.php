@@ -3,13 +3,16 @@
 namespace App\Portals\Customer\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Services\MidtransQrisSimulator;
 use App\Services\MidtransService;
 use App\Services\PaymentOrderService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 class PaymentController extends Controller
 {
@@ -35,6 +38,7 @@ class PaymentController extends Controller
         return view('customer.pembayaran.show', [
             'order' => $order,
             'midtransConfigured' => $this->midtrans->isConfigured(),
+            'simulationEnabled' => app(MidtransQrisSimulator::class)->enabled(),
         ]);
     }
 
@@ -47,6 +51,67 @@ class PaymentController extends Controller
         $this->generateQr($order);
 
         return redirect()->route('pembayaran.show', $token);
+    }
+
+    /**
+     * Khusus demo/sandbox: bayar QRIS otomatis lewat simulator Midtrans.
+     */
+    public function simulateSuccess(string $token): RedirectResponse
+    {
+        $order = $this->orders->findForUser($token, Auth::user());
+
+        abort_unless($order, 404);
+
+        $simulator = app(MidtransQrisSimulator::class);
+
+        abort_unless($simulator->enabled(), 403, 'Simulasi pembayaran sandbox tidak aktif.');
+
+        if (empty($order['qr_url'])) {
+            return redirect()->route('pembayaran.show', $token)
+                ->with('error', 'QRIS belum tersedia. Buat ulang QRIS terlebih dahulu.');
+        }
+
+        if (! empty($order['expires_at'])) {
+            try {
+                if (Carbon::parse((string) $order['expires_at'])->isPast()) {
+                    return redirect()->route('pembayaran.show', $token)
+                        ->with('error', 'QRIS sudah kedaluwarsa. Silakan buat ulang QRIS.');
+                }
+            } catch (Throwable) {
+                // Abaikan format tanggal yang tidak dikenali.
+            }
+        }
+
+        try {
+            $result = $simulator->pay((string) $order['qr_url']);
+
+            if (! $result['paid']) {
+                return redirect()->route('pembayaran.show', $token)
+                    ->with('error', 'Simulator sandbox: '.$result['message']);
+            }
+
+            // Webhook Midtrans tidak bisa menjangkau localhost, jadi status
+            // resmi diambil langsung dari API setelah simulator membayar.
+            $order = $this->refreshUntilPaid($order);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            // Simulator/sandbox bisa sedang tidak tersedia. Jangan sampai
+            // demo macet: tandai lunas secara lokal, tetap di mode sandbox.
+            $order = $this->orders->markPaid($token) ?? $order;
+
+            return redirect()->route('pembayaran.sukses', $token)
+                ->with('success', 'Simulasi lokal: pembayaran ditandai berhasil karena simulator Midtrans tidak merespons.');
+        }
+
+        if (($order['status'] ?? null) !== 'paid') {
+            // Simulator sudah menyatakan PAID; pastikan demo tidak tersangkut
+            // bila API status Midtrans masih terlambat memperbarui.
+            $order = $this->orders->markPaid($token) ?? $order;
+        }
+
+        return redirect()->route('pembayaran.sukses', $token)
+            ->with('success', 'Pembayaran sandbox berhasil disimulasikan.');
     }
 
     public function status(string $token): JsonResponse
@@ -141,7 +206,7 @@ class PaymentController extends Controller
                 'expires_at' => $charge['expiry_time'] ?? $order['expires_at'],
                 'error' => null,
             ]) ?? $order;
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             report($exception);
 
             return $this->orders->update($order['token'], [
@@ -167,7 +232,7 @@ class PaymentController extends Controller
         if (! $remote && ($order['mode'] ?? null) === 'midtrans' && $this->midtrans->isConfigured()) {
             try {
                 $remote = $this->midtrans->transactionStatus($order['order_id']);
-            } catch (\Throwable $exception) {
+            } catch (Throwable $exception) {
                 report($exception);
             }
         }
@@ -187,6 +252,25 @@ class PaymentController extends Controller
 
         if ($mapped === 'failed') {
             return $this->orders->update($order['token'], ['status' => 'failed']) ?? $order;
+        }
+
+        return $order;
+    }
+
+    /**
+     * @param  array<string, mixed>  $order
+     * @return array<string, mixed>
+     */
+    private function refreshUntilPaid(array $order): array
+    {
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $order = $this->refreshStatus($order);
+
+            if (($order['status'] ?? null) === 'paid') {
+                return $order;
+            }
+
+            usleep(300_000);
         }
 
         return $order;

@@ -75,6 +75,15 @@ new #[Title('Dashboard Mitra - MirrorCam')] #[Layout('components.layouts.mitra')
             ->first();
     }
 
+    /**
+     * Tenant hanya boleh menambah produk setelah diverifikasi Superadmin.
+     */
+    #[Computed]
+    public function tenantVerified(): bool
+    {
+        return (bool) ($this->tenant()?->is_official ?? false);
+    }
+
     #[Computed]
     public function dashboard(): array
     {
@@ -412,6 +421,24 @@ new #[Title('Dashboard Mitra - MirrorCam')] #[Layout('components.layouts.mitra')
                     </div>
                 @endif
 
+                @if ($this->tenant()?->status_mitra === 'noverified')
+                    <div class="mb-5 flex flex-col gap-3 rounded-xl border border-[#facc15]/50 bg-[#ffedd5] p-4 text-[#92400e] shadow-xs sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#fde68a] text-[#92400e]">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </span>
+                            <div>
+                                <p class="text-sm font-bold text-[#92400e]">Menunggu Verifikasi Superadmin</p>
+                                <p class="mt-0.5 text-xs leading-relaxed text-[#a16207]">
+                                    Akun tenant Anda belum diverifikasi. Penambahan produk dinonaktifkan sampai Superadmin menyetujui pendaftaran tenant.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 @if ($section === 'ringkasan')
                     @include('pages.mitra.sections.ringkasan')
                 @elseif ($section === 'produk')
@@ -431,5 +458,6 @@ new #[Title('Dashboard Mitra - MirrorCam')] #[Layout('components.layouts.mitra')
 
     @include('pages.mitra.partials.product-modal')
     @include('pages.mitra.partials.edit-product-modal')
+    @include('pages.mitra.partials.delete-product-modal')
     @include('pages.mitra.partials.checklist-modal')
 </div>

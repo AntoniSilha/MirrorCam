@@ -11,6 +11,12 @@
 @endphp
 
 <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-10 font-['Montserrat']">
+    @if(session('success'))
+        <div class="mb-4 px-4 py-3 rounded-[4px] bg-[#ffedd5] border border-[#facc15]/40 text-[11px] font-semibold text-[#92400e]">
+            {{ session('success') }}
+        </div>
+    @endif
+
     <div class="bg-white border border-black/10 rounded-[4px] p-6 sm:p-8 text-center">
         <div class="w-14 h-14 mx-auto rounded-full bg-[#dcfce7] text-[#16a34a] flex items-center justify-center">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">

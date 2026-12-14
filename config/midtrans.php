@@ -22,4 +22,10 @@ return [
     'qris_acquirer' => env('MIDTRANS_QRIS_ACQUIRER', 'gopay'),
 
     'expiry_minutes' => (int) env('MIDTRANS_EXPIRY_MINUTES', 15),
+
+    // Tombol simulasi pembayaran sandbox (khusus demo). Nonaktif secara default
+    // dan selalu dimatikan saat MIDTRANS_IS_PRODUCTION=true.
+    'simulation_enabled' => (bool) env('MIDTRANS_SIMULATION_ENABLED', false),
+
+    'simulator_url' => 'https://simulator.sandbox.midtrans.com',
 ];

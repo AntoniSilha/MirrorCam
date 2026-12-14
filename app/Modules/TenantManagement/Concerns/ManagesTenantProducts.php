@@ -7,6 +7,7 @@ use App\Models\GaleriFotoProduk;
 use App\Models\KategoriProduk;
 use App\Models\Produk;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -16,6 +17,12 @@ trait ManagesTenantProducts
     public bool $showProductModal = false;
 
     public bool $showEditProductModal = false;
+
+    public bool $showDeleteProductModal = false;
+
+    public ?int $deletingProductId = null;
+
+    public string $deletingProductName = '';
 
     public ?int $editingProductId = null;
 
@@ -191,8 +198,20 @@ trait ManagesTenantProducts
         return array_fill_keys(array_keys($this->durasiOptions()), '');
     }
 
+    private function unverifiedTenantMessage(): string
+    {
+        return 'Akun tenant Anda masih menunggu verifikasi Superadmin. Produk baru bisa ditambahkan setelah tenant diverifikasi.';
+    }
+
     public function openProductModal(): void
     {
+        if (! $this->tenant()?->is_official) {
+            $this->resetValidation();
+            $this->addError('nama_produk', $this->unverifiedTenantMessage());
+
+            return;
+        }
+
         $this->resetValidation();
         $this->nama_produk = '';
         $this->id_kategori = '';
@@ -223,6 +242,12 @@ trait ManagesTenantProducts
 
         if (! $tenant) {
             $this->addError('nama_produk', 'Lengkapi profil tenant terlebih dahulu sebelum menambahkan produk.');
+
+            return;
+        }
+
+        if (! $tenant->is_official) {
+            $this->addError('nama_produk', $this->unverifiedTenantMessage());
 
             return;
         }
@@ -301,5 +326,117 @@ trait ManagesTenantProducts
         $this->fotos = [];
 
         session()->flash('status', 'Produk baru berhasil ditambahkan.');
+    }
+
+    /**
+     * Buka popup konfirmasi hapus produk (bukan dialog bawaan browser).
+     */
+    public function requestDeleteProduct(int $productId): void
+    {
+        $tenant = $this->tenant();
+
+        if (! $tenant) {
+            $this->addError('delete_product', 'Profil tenant tidak ditemukan.');
+
+            return;
+        }
+
+        $product = Produk::query()
+            ->where('id_tenant', $tenant->id_tenant)
+            ->find($productId);
+
+        if (! $product) {
+            $this->addError('delete_product', 'Produk tidak ditemukan pada tenant Anda.');
+
+            return;
+        }
+
+        $this->resetValidation();
+        $this->deletingProductId = $product->id_produk;
+        $this->deletingProductName = $product->nama_produk;
+        $this->showDeleteProductModal = true;
+    }
+
+    public function cancelDeleteProduct(): void
+    {
+        $this->showDeleteProductModal = false;
+        $this->deletingProductId = null;
+        $this->deletingProductName = '';
+        $this->resetValidation();
+    }
+
+    /**
+     * Hapus produk milik tenant aktif beserta durasi, galeri, dan filenya.
+     * Produk yang sudah punya riwayat pesanan tidak dihapus agar nota dan
+     * laporan transaksi lama tidak ikut terhapus (FK bersifat cascade).
+     */
+    public function deleteProduct(?int $productId = null): void
+    {
+        $productId = $productId ?? $this->deletingProductId;
+
+        $this->showDeleteProductModal = false;
+
+        if (! $productId) {
+            $this->addError('delete_product', 'Tidak ada produk yang dipilih untuk dihapus.');
+
+            return;
+        }
+
+        $tenant = $this->tenant();
+
+        if (! $tenant) {
+            $this->addError('delete_product', 'Profil tenant tidak ditemukan.');
+
+            return;
+        }
+
+        $product = Produk::query()
+            ->where('id_tenant', $tenant->id_tenant)
+            ->find($productId);
+
+        if (! $product) {
+            $this->addError('delete_product', 'Produk tidak ditemukan pada tenant Anda.');
+
+            return;
+        }
+
+        if ($product->pemesanans()->exists()) {
+            $this->addError('delete_product', 'Produk "'.$product->nama_produk.'" tidak bisa dihapus karena sudah memiliki riwayat pesanan.');
+
+            return;
+        }
+
+        $namaProduk = $product->nama_produk;
+        // Ambil path mentah dari DB: accessor url_foto_produk mengubahnya
+        // menjadi URL penuh sehingga tidak bisa dipakai menghapus file.
+        $fotoPaths = DB::table('galeri_foto_produks')
+            ->where('id_produk', $product->id_produk)
+            ->pluck('url_foto_produk')
+            ->filter(fn ($path) => is_string($path) && $path !== '' && ! preg_match('#^https?://#i', $path))
+            ->all();
+
+        DB::transaction(function () use ($product): void {
+            $product->galeri()->delete();
+            $product->durasi()->delete();
+            $product->delete();
+        });
+
+        foreach ($fotoPaths as $path) {
+            Storage::disk('public')->delete($path);
+        }
+
+        if ($this->editingProductId === $productId) {
+            $this->showEditProductModal = false;
+            $this->editingProductId = null;
+        }
+
+        unset($this->dashboard, $this->chart);
+
+        $this->resetValidation();
+
+        session()->flash('status', 'Produk "'.$namaProduk.'" berhasil dihapus.');
+
+        $this->deletingProductId = null;
+        $this->deletingProductName = '';
     }
 }

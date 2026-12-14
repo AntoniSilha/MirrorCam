@@ -268,7 +268,8 @@
                             <div class="w-10 h-10 bg-[#ffffff] custom-rounded border flex items-center justify-center font-bold text-base text-[#000000]">G</div>
                             <div>
                                 <p class="step-eyebrow" style="font-size:9.5px;">Akun Google Terhubung</p>
-                                <p class="font-bold text-sm text-[#000000] mt-0.5">{{ auth()->user()->email ?? 'rental.galery@gmail.com' }}</p>
+                                @php($googleEmail = auth()->user()?->email ?? session('google_email'))
+                                <p class="font-bold text-sm text-[#000000] mt-0.5">{{ $googleEmail ?? 'Belum tersinkron, silakan masuk ulang dengan Google' }}</p>
                             </div>
                         </div>
                         <span class="status-aktif inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1">

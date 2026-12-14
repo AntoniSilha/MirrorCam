@@ -55,7 +55,7 @@
                                 <p class="mb-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500">AKUN
                                     GOOGLE TERHUBUNG</p>
                                 <p class="break-all text-sm font-semibold text-gray-900">
-                                    {{ session('google_email', 'dimas.anggaraksa@gmail.com') }}</p>
+                                    {{ session('google_email', 'Belum tersedia') }}</p>
                             </div>
                         </div>
                         <div class="flex shrink-0 items-center self-start text-green-600 sm:self-auto">

@@ -44,7 +44,7 @@ class MitraRegisterController extends Controller
 
         if (! $user instanceof User || ! $user->id_user_google || ! $user->email) {
             return back()
-                ->withErrors(['account' => 'Akun Google Anda belum lengkap untuk mendaftar sebagai mitra.'])
+                ->withErrors(['account' => 'Email akun Google Anda belum tersinkron. Silakan keluar, masuk kembali dengan Google, lalu daftar mitra lagi.'])
                 ->withInput();
         }
 

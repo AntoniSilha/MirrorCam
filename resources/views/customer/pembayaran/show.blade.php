@@ -131,7 +131,19 @@
                     @endif
                 </div>
 
-                @if(! empty($order['qr_url']))
+                @if(! empty($order['qr_url']) && $simulationEnabled)
+                    <form method="POST" action="{{ route('pembayaran.simulasi', $order['token']) }}" class="mt-4"
+                          onsubmit="const btn = this.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Memproses pembayaran sandbox...';">
+                        @csrf
+                        <button type="submit"
+                                class="w-full py-2.5 rounded-[4px] bg-[#16a34a] text-white text-xs font-semibold hover:bg-[#15803d] transition disabled:opacity-60">
+                            Simulasikan Pembayaran Berhasil (Sandbox)
+                        </button>
+                        <p class="mt-2 text-[10px] leading-relaxed text-black/45 text-center">
+                            Khusus demo: tombol ini membayar QRIS lewat simulator Midtrans sandbox secara otomatis, tanpa copy-paste.
+                        </p>
+                    </form>
+                @elseif(! empty($order['qr_url']))
                     <p class="mt-3 text-[11px] leading-relaxed text-black/50 text-center">
                         Untuk simulator Sandbox: klik kanan QR di atas &rarr; <strong>Copy image address</strong>,
                         lalu tempel di
