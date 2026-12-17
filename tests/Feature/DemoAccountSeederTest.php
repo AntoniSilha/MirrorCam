@@ -43,6 +43,15 @@ test('seeder membuat akun demo fresh per role beserta isinya', function () {
         ->and(Storage::disk('public')->size('produk/demo-kamera-x1-1.png'))->toBeGreaterThan(1000);
 });
 
+test('file storage publik tetap bisa diakses lewat route fallback tanpa symlink', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('produk/contoh.png', 'isi-gambar');
+
+    $this->get('/storage/produk/contoh.png')->assertOk();
+    $this->get('/storage/produk/tidak-ada.png')->assertNotFound();
+    $this->get('/storage/../.env')->assertNotFound();
+});
+
 test('seeder akun demo aman dijalankan berulang tanpa duplikasi', function () {
     Storage::fake('public');
 
