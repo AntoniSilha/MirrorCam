@@ -245,24 +245,22 @@ class DemoAccountSeeder extends Seeder
 
     private function ensurePlaceholderImages(): void
     {
-        // PNG 1x1 solid; cukup sebagai placeholder dan tidak butuh ekstensi GD.
-        $placeholderPng = base64_decode(
-            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
-        );
-
-        $files = [
-            'ktp/demo-penyewa-ktp.png',
-            'ktp/demo-mitra-ktp.png',
-            'ktp/demo-superadmin-ktp.png',
-            'produk/demo-kamera-x1-1.png',
-            'produk/demo-kamera-x1-2.png',
-            'produk/demo-lensa-35mm-1.png',
+        // Salin gambar placeholder yang dibundel di repo agar tidak bergantung
+        // pada ekstensi GD dan selalu menimpa file lama yang mungkin rusak/kosong.
+        $map = [
+            'ktp/demo-penyewa-ktp.png' => 'demo-penyewa-ktp.png',
+            'ktp/demo-mitra-ktp.png' => 'demo-mitra-ktp.png',
+            'ktp/demo-superadmin-ktp.png' => 'demo-superadmin-ktp.png',
+            'produk/demo-kamera-x1-1.png' => 'demo-kamera-x1-1.png',
+            'produk/demo-kamera-x1-2.png' => 'demo-kamera-x1-2.png',
+            'produk/demo-lensa-35mm-1.png' => 'demo-lensa-35mm-1.png',
         ];
 
-        foreach ($files as $file) {
-            $disk = Storage::disk('public');
-            if (! $disk->exists($file)) {
-                $disk->put($file, $placeholderPng);
+        $disk = Storage::disk('public');
+        foreach ($map as $target => $asset) {
+            $source = database_path('seeders/assets/'.$asset);
+            if (is_file($source)) {
+                $disk->put($target, file_get_contents($source));
             }
         }
     }

@@ -38,6 +38,9 @@ test('seeder membuat akun demo fresh per role beserta isinya', function () {
 
     Storage::disk('public')->assertExists('ktp/demo-penyewa-ktp.png');
     Storage::disk('public')->assertExists('produk/demo-kamera-x1-1.png');
+
+    expect(Storage::disk('public')->size('ktp/demo-penyewa-ktp.png'))->toBeGreaterThan(1000)
+        ->and(Storage::disk('public')->size('produk/demo-kamera-x1-1.png'))->toBeGreaterThan(1000);
 });
 
 test('seeder akun demo aman dijalankan berulang tanpa duplikasi', function () {
