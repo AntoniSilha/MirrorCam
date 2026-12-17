@@ -1,16 +1,16 @@
 <x-layouts.auth>
-    <div class="mt-2 w-full max-w-5xl overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm sm:mt-8">
-        <div class="grid md:grid-cols-[1fr_1.15fr]">
+    <div class="mt-2 w-full min-w-0 max-w-5xl overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm sm:mt-8">
+        <div class="grid w-full min-w-0 grid-cols-1 md:grid-cols-2">
             {{-- Panel utama: Google OAuth (konsep asli) --}}
-            <div class="flex flex-col justify-between bg-black p-6 text-white sm:p-8">
+            <div class="flex min-w-0 flex-col justify-between bg-black p-5 text-white sm:p-8">
                 <div>
                     <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70">
                         <span class="h-1.5 w-1.5 rounded-full bg-[#22c55e]"></span>
                         MirrorCam
                     </span>
 
-                    <h1 class="mt-6 text-2xl font-bold leading-snug">Masuk ke Akun</h1>
-                    <p class="mt-3 text-xs leading-relaxed text-white/60">
+                    <h1 class="mt-6 text-xl font-bold leading-snug sm:text-2xl">Masuk ke Akun</h1>
+                    <p class="mt-3 break-words text-xs leading-relaxed text-white/60">
                         Akses fitur lengkap MirrorCam. Gunakan akun Google untuk masuk sebagai penyewa, mitra, maupun pengelola platform.
                     </p>
 
@@ -49,12 +49,12 @@
             </div>
 
             {{-- Panel kanan: daftar akun dummy per role --}}
-            <div class="flex flex-col p-6 sm:p-8">
+            <div class="flex min-w-0 flex-col p-5 sm:p-8">
                 @if ($dummyLoginEnabled && $dummyAccounts->isNotEmpty())
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
+                    <div class="flex min-w-0 items-start justify-between gap-3">
+                        <div class="min-w-0">
                             <h2 class="text-base font-bold text-gray-900">Akun Demo</h2>
-                            <p class="mt-1 text-[11px] leading-relaxed text-gray-500">
+                            <p class="mt-1 break-words text-[11px] leading-relaxed text-gray-500">
                                 Pilih salah satu akun dummy di bawah untuk langsung masuk sebagai role tersebut.
                             </p>
                         </div>
@@ -73,12 +73,12 @@
                                 };
                             @endphp
 
-                            <form action="{{ route('login.demo') }}" method="POST">
+                            <form action="{{ route('login.demo') }}" method="POST" class="min-w-0">
                                 @csrf
                                 <input type="hidden" name="id_akun" value="{{ $account['id_akun'] }}">
 
                                 <button type="submit"
-                                        class="group flex w-full items-center gap-3 rounded-lg border border-neutral-200 bg-white p-3 text-left transition hover:border-black hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-1">
+                                        class="group flex w-full min-w-0 items-center gap-2.5 overflow-hidden rounded-lg border border-neutral-200 bg-white p-3 text-left transition hover:border-black hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-1 sm:gap-3">
                                     <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-black text-[11px] font-bold text-white">
                                         @if ($account['avatar_url'])
                                             <img src="{{ $account['avatar_url'] }}" alt="{{ $account['name'] }}" class="h-full w-full object-cover">
