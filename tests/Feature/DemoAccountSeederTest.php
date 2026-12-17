@@ -1,0 +1,56 @@
+<?php
+
+use App\Models\DetailPemesananTenant;
+use App\Models\Produk;
+use App\Models\ReviewUlasanTenant;
+use App\Models\Tenant;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+
+uses(RefreshDatabase::class);
+
+test('seeder membuat akun demo fresh per role beserta isinya', function () {
+    Storage::fake('public');
+
+    $this->seed(DatabaseSeeder::class);
+
+    $demoIds = array_values(config('mirrorcam.demo_accounts'));
+
+    expect(User::query()->whereIn('id_user_google', $demoIds)->count())->toBe(3)
+        ->and(User::query()->where('id_user_google', 'demo-penyewa-001')->first()?->email)->toBe('penyewa@mirrorcam.test')
+        ->and(User::query()->where('id_user_google', 'demo-mitra-001')->first()?->email)->toBe('mitra@mirrorcam.test')
+        ->and(User::query()->where('id_user_google', 'demo-superadmin-001')->first()?->email)->toBe('superadmin@mirrorcam.test');
+
+    $mitra = User::query()->where('id_user_google', 'demo-mitra-001')->firstOrFail();
+
+    expect($mitra->tenant?->nama_toko)->toBe('Demo Camera Rental')
+        ->and($mitra->tenant?->status_mitra)->toBe('verified')
+        ->and($mitra->tenant->produks()->count())->toBe(2);
+
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('Budi Santoso')
+        ->assertSee('Sari Dewi Lestari')
+        ->assertSee('Admin MirrorCam')
+        ->assertSee('penyewa@mirrorcam.test');
+
+    Storage::disk('public')->assertExists('ktp/demo-penyewa-ktp.png');
+    Storage::disk('public')->assertExists('produk/demo-kamera-x1-1.png');
+});
+
+test('seeder akun demo aman dijalankan berulang tanpa duplikasi', function () {
+    Storage::fake('public');
+
+    $this->seed(DatabaseSeeder::class);
+    $this->seed(DatabaseSeeder::class);
+
+    $demoIds = array_values(config('mirrorcam.demo_accounts'));
+
+    expect(User::query()->whereIn('id_user_google', $demoIds)->count())->toBe(3)
+        ->and(Tenant::query()->where('nama_toko', 'Demo Camera Rental')->count())->toBe(1)
+        ->and(Produk::query()->where('id_tenant', Tenant::query()->where('nama_toko', 'Demo Camera Rental')->firstOrFail()->id_tenant)->count())->toBe(2)
+        ->and(DetailPemesananTenant::query()->where('sub_order_eksternal', 'DEMO-ORDER-0001')->count())->toBe(1)
+        ->and(ReviewUlasanTenant::query()->count())->toBe(1);
+});

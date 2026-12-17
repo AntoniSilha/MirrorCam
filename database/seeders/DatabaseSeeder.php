@@ -31,5 +31,8 @@ class DatabaseSeeder extends Seeder
                 ['nama_kategori' => $cat['nama_kategori'], 'created_at' => now(), 'updated_at' => now()]
             );
         }
+
+        // 2. Akun demo fresh (1 akun per role) + data demo
+        $this->call(DemoAccountSeeder::class);
     }
 }
