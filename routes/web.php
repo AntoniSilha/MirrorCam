@@ -13,6 +13,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Models\VerifikasiKtp;
 use App\Modules\Authentication\Controllers\GoogleRegistrationController;
+use App\Modules\Authentication\Controllers\LoginController;
 use App\Modules\TenantManagement\Controllers\MitraRegisterController;
 use App\Portals\Customer\Controllers\BookingCartController;
 use App\Portals\Customer\Controllers\HomeController;
@@ -34,7 +35,8 @@ Route::get('/tenant/{tenant:slug}', [TenantController::class, 'show'])->name('te
 
 // Route Register & Login Fallback
 Route::get('/register', [GoogleRegistrationController::class, 'redirect'])->name('register');
-Route::get('/login', [GoogleRegistrationController::class, 'redirect'])->name('login');
+Route::get('/login', [LoginController::class, 'show'])->name('login');
+Route::post('/login/demo', [LoginController::class, 'demoLogin'])->name('login.demo');
 
 // Halaman Katalog Produk Lintas Tenant (Semua Alat dari Seluruh Mitra)
 Route::get('/katalog', [ProductCatalogController::class, 'index'])->name('katalog.index');
@@ -112,14 +114,6 @@ Route::middleware(['auth'])->group(function () {
 });
 
 if (app()->environment('local')) {
-    // TEMP-VERIFY: login sebagai akun mitra untuk cek UI (dihapus setelah verifikasi)
-    Route::get('/dev-mitra-ui', function () {
-        $mitra = User::where('role', 'mitra')->firstOrFail();
-        Auth::login($mitra);
-
-        return redirect()->route('mitra.dashboard');
-    });
-
     Route::get('/dev-login', function () {
         $user = User::first();
         if ($user) {

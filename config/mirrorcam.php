@@ -18,4 +18,17 @@ return [
         'nomor_rekening' => env('PLATFORM_BANK_ACCOUNT_NUMBER', '9999999999999999'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Login Akun Demo
+    |--------------------------------------------------------------------------
+    |
+    | Menampilkan daftar akun dummy (per role) di halaman login dan
+    | mengizinkan masuk cepat tanpa Google OAuth. Aktif secara bawaan
+    | untuk kebutuhan demo; set DEMO_LOGIN_ENABLED=false untuk mematikan.
+    |
+    */
+
+    'demo_login' => (bool) env('DEMO_LOGIN_ENABLED', true),
+
 ];

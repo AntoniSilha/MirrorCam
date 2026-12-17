@@ -73,7 +73,7 @@ class User extends Authenticatable
 
     public function getEmailAttribute(): ?string
     {
-        return $this->attributes['email'] ?? $this->accountGoogle?->email ?? null;
+        return $this->accountGoogle?->email;
     }
 
     public function getInitialsAttribute(): string
