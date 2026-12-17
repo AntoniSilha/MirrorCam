@@ -31,4 +31,21 @@ return [
 
     'demo_login' => (bool) env('DEMO_LOGIN_ENABLED', true),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Akun Demo
+    |--------------------------------------------------------------------------
+    |
+    | ID Google palsu yang menandai akun demo (satu akun per role). Hanya
+    | akun dengan ID di bawah ini yang ditampilkan di halaman login dan
+    | boleh memakai login cepat. Akun Google asli tidak ikut ditampilkan.
+    |
+    */
+
+    'demo_accounts' => [
+        'user' => 'demo-penyewa-001',
+        'mitra' => 'demo-mitra-001',
+        'superadmin' => 'demo-superadmin-001',
+    ],
+
 ];

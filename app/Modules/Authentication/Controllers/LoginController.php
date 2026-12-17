@@ -43,6 +43,7 @@ class LoginController extends Controller
         ]);
 
         $user = User::query()
+            ->whereIn('id_user_google', $this->demoGoogleIds())
             ->whereIn('role', ['user', 'mitra', 'superadmin'])
             ->find($request->integer('id_akun'));
 
@@ -75,6 +76,7 @@ class LoginController extends Controller
         ];
 
         $usersByRole = User::query()
+            ->whereIn('id_user_google', $this->demoGoogleIds())
             ->whereIn('role', array_keys($roles))
             ->with(['tenant', 'accountGoogle'])
             ->orderBy('id_akun')
@@ -103,6 +105,14 @@ class LoginController extends Controller
             })
             ->filter()
             ->values();
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function demoGoogleIds(): array
+    {
+        return array_values((array) config('mirrorcam.demo_accounts', []));
     }
 
     private function dummyLoginEnabled(): bool

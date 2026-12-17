@@ -9,7 +9,7 @@ uses(RefreshDatabase::class);
 
 function dummyLoginAccount(string $role, string $name, string $email): User
 {
-    $googleId = 'google-'.$role.'-'.uniqid();
+    $googleId = config('mirrorcam.demo_accounts.'.$role, 'demo-'.$role.'-'.uniqid());
 
     AccountGoogle::create([
         'id_user_google' => $googleId,
@@ -85,6 +85,30 @@ test('login demo menolak id akun yang tidak ada atau bukan akun dummy role', fun
     $this->post(route('login.demo'), ['id_akun' => $deleted->id_akun])->assertNotFound();
     $this->post(route('login.demo'), ['id_akun' => 999999])->assertNotFound();
 
+    $this->assertGuest();
+});
+
+test('akun google asli tidak ikut tampil dan tidak bisa dipakai login demo', function () {
+    seedDummyRoleAccounts();
+
+    $real = AccountGoogle::create([
+        'id_user_google' => 'google-asli-penyewa',
+        'email' => 'akun.asli@example.com',
+    ]);
+
+    $realUser = User::create([
+        'id_user_google' => $real->id_user_google,
+        'role' => 'user',
+        'nama_lengkap_ktp' => 'Pengguna Asli',
+    ]);
+
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('penyewa@mirrorcam.test')
+        ->assertDontSee('akun.asli@example.com')
+        ->assertDontSee('Pengguna Asli');
+
+    $this->post(route('login.demo'), ['id_akun' => $realUser->id_akun])->assertNotFound();
     $this->assertGuest();
 });
 
